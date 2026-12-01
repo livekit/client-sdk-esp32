@@ -198,19 +198,18 @@ static void handle_data(signal_t *sg, const esp_websocket_event_data_t *data)
     size_t total = data->payload_len > 0 ? (size_t)data->payload_len : (size_t)data->data_len;
     size_t offset = data->payload_offset >= 0 ? (size_t)data->payload_offset : 0;
 
-    // Whole frame in one event: decode in place.
-    if (offset == 0 && (size_t)data->data_len == total) {
-        handle_message(sg, (const uint8_t *)data->data_ptr, (size_t)data->data_len);
-        return;
-    }
-
-    // First fragment: discard any interrupted message.
+    // New frame: discard any interrupted message.
     if (offset == 0) {
         reassembly_reset(sg);
         if (total > SIGNAL_MAX_MESSAGE_SIZE) {
             ESP_LOGE(TAG, "Dropping oversized signaling message: %zu bytes (max %d)",
                 total, SIGNAL_MAX_MESSAGE_SIZE);
             sg->reassembly.overflow = true;
+            return;
+        }
+        // Whole frame in one event: decode in place.
+        if ((size_t)data->data_len == total) {
+            handle_message(sg, (const uint8_t *)data->data_ptr, total);
             return;
         }
         uint8_t *buf = heap_caps_malloc(total, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
