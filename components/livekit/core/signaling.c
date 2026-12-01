@@ -40,16 +40,13 @@ static const char *TAG = "livekit_signaling";
 #define SIGNAL_WS_CLOSE_TIMEOUT_MS     250
 #define SIGNAL_MAX_MESSAGE_SIZE        CONFIG_LK_SIGNAL_MAX_MESSAGE_SIZE
 
-/// State for reassembling a signaling message delivered across multiple
-/// WebSocket data events. The WebSocket client posts any frame larger than its
-/// receive buffer as a sequence of fragments over the same buffer, so a message
-/// that exceeds `SIGNAL_WS_BUFFER_SIZE` arrives in pieces that must be
-/// reassembled before decoding.
+/// Reassembly state for a frame delivered across multiple data events
+/// (partial reads can split frames of any size).
 typedef struct {
-    uint8_t *buf;     /// Reassembly buffer, sized to the full message, or NULL when idle.
-    size_t total;     /// Expected total message size (`payload_len` of the frame).
-    size_t received;  /// Bytes copied into `buf` so far.
-    bool overflow;    /// True once a message was rejected; its remaining fragments are skipped.
+    uint8_t *buf;     /// NULL when idle.
+    size_t total;     /// Frame `payload_len`.
+    size_t received;
+    bool overflow;    /// Skip remaining fragments of a rejected message.
 } signal_reassembly_t;
 
 typedef struct {
@@ -192,14 +189,7 @@ static void reassembly_reset(signal_t *sg)
     sg->reassembly.overflow = false;
 }
 
-/// Handles a single WebSocket data event, reassembling fragmented messages.
-///
-/// The WebSocket client delivers a frame larger than its receive buffer as
-/// multiple events: the first carries `payload_offset == 0`, each subsequent
-/// event advances `payload_offset`, and all events report the full frame length
-/// in `payload_len`. A message that fits in a single event is decoded in place
-/// without allocating.
-///
+/// Handles a WebSocket data event, reassembling fragmented frames.
 static void handle_data(signal_t *sg, const esp_websocket_event_data_t *data)
 {
     if (data->data_len < 1) {
@@ -208,14 +198,13 @@ static void handle_data(signal_t *sg, const esp_websocket_event_data_t *data)
     size_t total = data->payload_len > 0 ? (size_t)data->payload_len : (size_t)data->data_len;
     size_t offset = data->payload_offset >= 0 ? (size_t)data->payload_offset : 0;
 
-    // Fast path: the whole message arrived in one event.
+    // Whole frame in one event: decode in place.
     if (offset == 0 && (size_t)data->data_len == total) {
         handle_message(sg, (const uint8_t *)data->data_ptr, (size_t)data->data_len);
         return;
     }
 
-    // First fragment: begin reassembly. A new frame always restarts at offset 0,
-    // so discard any partial state left over from an interrupted message.
+    // First fragment: discard any interrupted message.
     if (offset == 0) {
         reassembly_reset(sg);
         if (total > SIGNAL_MAX_MESSAGE_SIZE) {
@@ -238,11 +227,9 @@ static void handle_data(signal_t *sg, const esp_websocket_event_data_t *data)
         sg->reassembly.received = 0;
     }
 
-    // Continuation fragment for a message we already decided to drop.
     if (sg->reassembly.overflow) {
         return;
     }
-    // Continuation fragment with no active reassembly, or inconsistent framing.
     if (sg->reassembly.buf == NULL ||
         total != sg->reassembly.total ||
         offset != sg->reassembly.received ||
@@ -277,7 +264,6 @@ static void on_ws_event(void *ctx, esp_event_base_t base, int32_t event_id, void
         case WEBSOCKET_EVENT_CLOSED:
         case WEBSOCKET_EVENT_DISCONNECTED:
         case WEBSOCKET_EVENT_FINISH:
-            // Drop any partially reassembled message from the dead connection.
             reassembly_reset(sg);
             if (sg->is_terminal_state) {
                 break;
