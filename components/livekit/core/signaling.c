@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/timers.h"
 #include "esp_log.h"
@@ -23,6 +24,7 @@
 #endif
 #include "esp_websocket_client.h"
 #include "esp_tls.h"
+#include "esp_heap_caps.h"
 
 #include "protocol.h"
 #include "signaling.h"
@@ -36,6 +38,16 @@ static const char *TAG = "livekit_signaling";
 #define SIGNAL_WS_NETWORK_TIMEOUT_MS   10000
 #define SIGNAL_WS_CLOSE_CODE           1000
 #define SIGNAL_WS_CLOSE_TIMEOUT_MS     250
+#define SIGNAL_MAX_MESSAGE_SIZE        CONFIG_LK_SIGNAL_MAX_MESSAGE_SIZE
+
+/// Reassembly state for a frame delivered across multiple data events
+/// (partial reads can split frames of any size).
+typedef struct {
+    uint8_t *buf;     /// NULL when idle.
+    size_t total;     /// Frame `payload_len`.
+    size_t received;
+    bool overflow;    /// Skip remaining fragments of a rejected message.
+} signal_reassembly_t;
 
 typedef struct {
     esp_websocket_client_handle_t ws;
@@ -45,6 +57,7 @@ typedef struct {
     TimerHandle_t ping_interval_timer;
     TimerHandle_t ping_timeout_timer;
     int64_t rtt;
+    signal_reassembly_t reassembly;
 
 #if CONFIG_LK_BENCHMARK
     uint64_t start_time;
@@ -144,6 +157,94 @@ static inline bool res_middleware(signal_t *sg, livekit_pb_signal_response_t *re
     }
 }
 
+/// Decodes a complete signaling message and dispatches it to the receiver.
+static void handle_message(signal_t *sg, const uint8_t *buf, size_t len)
+{
+    livekit_pb_signal_response_t res = {};
+    if (!protocol_signal_response_decode(buf, len, &res)) {
+        return;
+    }
+    if (res.which_message == 0) {
+        // Response type is not supported yet.
+        protocol_signal_response_free(&res);
+        return;
+    }
+    if (!res_middleware(sg, &res)) {
+        // Don't forward.
+        protocol_signal_response_free(&res);
+        return;
+    }
+    if (!sg->options.on_res(&res, sg->options.ctx)) {
+        // Ownership was not taken.
+        protocol_signal_response_free(&res);
+    }
+}
+
+/// Releases any in-progress reassembly state.
+static void reassembly_reset(signal_t *sg)
+{
+    SAFE_FREE(sg->reassembly.buf);
+    sg->reassembly.total = 0;
+    sg->reassembly.received = 0;
+    sg->reassembly.overflow = false;
+}
+
+/// Handles a WebSocket data event, reassembling fragmented frames.
+static void handle_data(signal_t *sg, const esp_websocket_event_data_t *data)
+{
+    if (data->data_len < 1) {
+        return;
+    }
+    size_t total = data->payload_len > 0 ? (size_t)data->payload_len : (size_t)data->data_len;
+    size_t offset = data->payload_offset >= 0 ? (size_t)data->payload_offset : 0;
+
+    // New frame: discard any interrupted message.
+    if (offset == 0) {
+        reassembly_reset(sg);
+        if (total > SIGNAL_MAX_MESSAGE_SIZE) {
+            ESP_LOGE(TAG, "Dropping oversized signaling message: %zu bytes (max %d)",
+                total, SIGNAL_MAX_MESSAGE_SIZE);
+            sg->reassembly.overflow = true;
+            return;
+        }
+        // Whole frame in one event: decode in place.
+        if ((size_t)data->data_len == total) {
+            handle_message(sg, (const uint8_t *)data->data_ptr, total);
+            return;
+        }
+        uint8_t *buf = heap_caps_malloc_prefer(total, 2,
+            MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_DEFAULT);
+        if (buf == NULL) {
+            ESP_LOGE(TAG, "Failed to allocate %zu bytes for signaling message", total);
+            sg->reassembly.overflow = true;
+            return;
+        }
+        sg->reassembly.buf = buf;
+        sg->reassembly.total = total;
+        sg->reassembly.received = 0;
+    }
+
+    if (sg->reassembly.overflow) {
+        return;
+    }
+    if (sg->reassembly.buf == NULL ||
+        total != sg->reassembly.total ||
+        offset != sg->reassembly.received ||
+        offset + (size_t)data->data_len > sg->reassembly.total) {
+        ESP_LOGW(TAG, "Discarding malformed signaling fragment");
+        reassembly_reset(sg);
+        return;
+    }
+
+    memcpy(sg->reassembly.buf + offset, data->data_ptr, (size_t)data->data_len);
+    sg->reassembly.received += (size_t)data->data_len;
+
+    if (sg->reassembly.received == sg->reassembly.total) {
+        handle_message(sg, sg->reassembly.buf, sg->reassembly.received);
+        reassembly_reset(sg);
+    }
+}
+
 static void on_ws_event(void *ctx, esp_event_base_t base, int32_t event_id, void *event_data)
 {
     signal_t *sg = (signal_t *)ctx;
@@ -160,6 +261,7 @@ static void on_ws_event(void *ctx, esp_event_base_t base, int32_t event_id, void
         case WEBSOCKET_EVENT_CLOSED:
         case WEBSOCKET_EVENT_DISCONNECTED:
         case WEBSOCKET_EVENT_FINISH:
+            reassembly_reset(sg);
             if (sg->is_terminal_state) {
                 break;
             }
@@ -190,28 +292,11 @@ static void on_ws_event(void *ctx, esp_event_base_t base, int32_t event_id, void
             change_state(sg, SIGNAL_STATE_CONNECTED);
             break;
         case WEBSOCKET_EVENT_DATA:
-            if (data->op_code != WS_TRANSPORT_OPCODES_BINARY) {
+            // Signaling uses single binary frames; never decode part of a message.
+            if (data->op_code != WS_TRANSPORT_OPCODES_BINARY || !data->fin) {
                 break;
             }
-            if (data->data_len < 1) break;
-            livekit_pb_signal_response_t res = {};
-            if (!protocol_signal_response_decode((const uint8_t *)data->data_ptr, (size_t)data->data_len, &res)) {
-                break;
-            }
-            if (res.which_message == 0) {
-                // Response type is not supported yet.
-                protocol_signal_response_free(&res);
-                break;
-            }
-            if (!res_middleware(sg, &res)) {
-                // Don't forward.
-                protocol_signal_response_free(&res);
-                break;
-            }
-            if (!sg->options.on_res(&res, sg->options.ctx)) {
-                // Ownership was not taken.
-                protocol_signal_response_free(&res);
-            }
+            handle_data(sg, data);
             break;
         default:
             break;
@@ -298,6 +383,7 @@ signal_err_t signal_destroy(signal_handle_t handle)
     if (sg->ws != NULL) {
         esp_websocket_client_destroy(sg->ws);
     }
+    reassembly_reset(sg);
     free(sg);
     return SIGNAL_ERR_NONE;
 }
