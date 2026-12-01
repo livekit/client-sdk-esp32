@@ -295,11 +295,8 @@ static void on_ws_event(void *ctx, esp_event_base_t base, int32_t event_id, void
             change_state(sg, SIGNAL_STATE_CONNECTED);
             break;
         case WEBSOCKET_EVENT_DATA:
-            // Only binary frames carry signaling messages. The opcode is checked
-            // on the first fragment; continuation fragments of the same frame may
-            // report a continuation opcode and are matched by offset.
-            if (data->payload_offset == 0 &&
-                data->op_code != WS_TRANSPORT_OPCODES_BINARY) {
+            // Signaling uses single binary frames; never decode part of a message.
+            if (data->op_code != WS_TRANSPORT_OPCODES_BINARY || !data->fin) {
                 break;
             }
             handle_data(sg, data);
