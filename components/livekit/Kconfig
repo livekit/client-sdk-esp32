@@ -15,6 +15,14 @@ menu "LiveKit"
     config LK_ENGINE_TASK_STACK_SIZE
         int "Stack size for LiveKit engine task"
         default 8192
+    config LK_AUDIO_JITTER_TIMEOUT_MS
+        int "Audio receive jitter buffer timeout (ms)"
+        range 20 1000
+        default 100
+        help
+            How long the audio jitter buffer waits for a missing RTP packet
+            (for example, a retransmission) before it skips it. Packets after
+            the gap are held for this time, so a larger value adds delay on loss.
     config LK_PUB_INTERVAL_MS
         int "How often to capture and send AV frames"
         default 20

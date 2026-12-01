@@ -291,6 +291,11 @@ peer_err_t peer_create(peer_handle_t *handle, peer_options_t *options)
             .cache_timeout = 5000,
             .send_cache_size = 100 * 1024,
             .recv_cache_size = 100 * 1024
+        },
+        .rtp_cfg = {
+            .audio_recv_jitter = {
+                .cache_timeout = CONFIG_LK_AUDIO_JITTER_TIMEOUT_MS
+            }
         }
     };
     esp_peer_media_dir_t audio_dir = get_media_direction(options->media->audio_dir, peer->options.role);
