@@ -212,10 +212,8 @@ static void handle_data(signal_t *sg, const esp_websocket_event_data_t *data)
             handle_message(sg, (const uint8_t *)data->data_ptr, total);
             return;
         }
-        uint8_t *buf = heap_caps_malloc(total, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-        if (buf == NULL) {
-            buf = malloc(total);
-        }
+        uint8_t *buf = heap_caps_malloc_prefer(total, 2,
+            MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_DEFAULT);
         if (buf == NULL) {
             ESP_LOGE(TAG, "Failed to allocate %zu bytes for signaling message", total);
             sg->reassembly.overflow = true;
