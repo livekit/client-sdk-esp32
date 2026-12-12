@@ -96,7 +96,7 @@ typedef struct {
 typedef struct {
     bool is_subscriber_primary;
     livekit_pb_sid_t local_participant_sid;
-    livekit_pb_sid_t sub_audio_track_sid;
+    livekit_pb_track_sid_t sub_audio_track_sid;
 } session_state_t;
 
 typedef struct {

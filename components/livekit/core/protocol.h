@@ -26,7 +26,18 @@ extern "C" {
 #endif
 
 /// Server identifier (SID) type.
+///
+/// Sized for participant SIDs, which are decoded with a 15-character limit
+/// (see `ParticipantInfo.sid` in livekit_models.options). Track SIDs are
+/// longer; store them in `livekit_pb_track_sid_t`.
 typedef char livekit_pb_sid_t[16];
+
+/// Track server identifier (SID) type.
+///
+/// Track SIDs carry track type and source characters after the prefix
+/// (for example, "TR_AM" followed by 12 characters), and `TrackInfo.sid`
+/// is decoded with no length limit.
+typedef char livekit_pb_track_sid_t[64];
 
 // MARK: - Data packet
 
