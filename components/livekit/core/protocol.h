@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 /// Server identifier (SID) type.
-typedef char livekit_pb_sid_t[16];
+typedef char livekit_pb_sid_t[32];
 
 // MARK: - Data packet
 
