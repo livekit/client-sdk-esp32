@@ -262,7 +262,7 @@ typedef struct livekit_pb_participant_permission {
 } livekit_pb_participant_permission_t;
 
 typedef struct livekit_pb_participant_info {
-    char sid[16];
+    char sid[32];
     char *identity;
     livekit_pb_participant_info_state_t state;
     pb_size_t tracks_count;
@@ -408,7 +408,7 @@ typedef struct livekit_pb_data_packet {
     /* sequence number of reliable packet */
     uint32_t sequence;
     /* sid of the user that sent the message */
-    char participant_sid[16];
+    char participant_sid[32];
 } livekit_pb_data_packet_t;
 
 typedef struct livekit_pb_participant_tracks {
