@@ -53,3 +53,5 @@ components/livekit/test_app/logs
 .env
 .env.*
 !.env.example
+
+.cache
