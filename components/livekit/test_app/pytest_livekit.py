@@ -18,7 +18,8 @@ def test_basic(dut):
 
 @idf_parametrize("target", TARGETS, indirect=["target"])
 @pytest.mark.skipif(not os.getenv("LIVEKIT_URL"), reason="LIVEKIT_URL not set")
-def test_connect(dut):
+@pytest.mark.parametrize("candidate_protocol", ["default", "tcp", "tls"])
+def test_connect(dut, candidate_protocol):
     token = (
         api.AccessToken()  # Reads LIVEKIT_API_KEY and LIVEKIT_API_SECRET
         .with_identity("esp32-test")
@@ -30,6 +31,7 @@ def test_connect(dut):
         "WIFI_PASSWORD": os.getenv("WIFI_PASSWORD", ""),
         "LIVEKIT_URL": os.environ["LIVEKIT_URL"],
         "TOKEN": token,
+        "CANDIDATE_PROTOCOL": candidate_protocol,
     }
     dut.expect_exact("Press ENTER to see the list of tests")
     # Resends if the board drops the input while starting up

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "codec_board.h"
@@ -23,7 +25,7 @@
 #include "unity_test_utils_memory.h"
 #include "unity.h"
 
-#include "livekit.h"
+#include "livekit_internal.h"
 
 // MARK: - Main
 
@@ -90,16 +92,60 @@ TEST_CASE("initialize", "[basic]")
     TEST_ASSERT_EQUAL_MESSAGE(LIVEKIT_ERR_NONE, res, "Failed to destroy room");
 }
 
+static const struct {
+    const char *name;
+    livekit_pb_candidate_protocol_t value;
+} candidate_protocols[] = {
+    { "udp", LIVEKIT_PB_CANDIDATE_PROTOCOL_UDP },
+    { "tcp", LIVEKIT_PB_CANDIDATE_PROTOCOL_TCP },
+    { "tls", LIVEKIT_PB_CANDIDATE_PROTOCOL_TLS },
+};
+
+TEST_CASE("candidate protocol in signaling URL", "[basic]")
+{
+    url_build_options options = { .server_url = "wss://example.org" };
+    char *url = NULL;
+    TEST_ASSERT_TRUE(url_build(&options, &url));
+    TEST_ASSERT_NULL(strstr(url, "&candidate_protocol="));
+    free(url);
+
+    options.has_candidate_protocol = true;
+    for (size_t i = 0; i < sizeof(candidate_protocols) / sizeof(candidate_protocols[0]); i++) {
+        options.candidate_protocol = candidate_protocols[i].value;
+        TEST_ASSERT_TRUE(url_build(&options, &url));
+        const char *param = strstr(url, "&candidate_protocol=");
+        TEST_ASSERT_NOT_NULL(param);
+        TEST_ASSERT_EQUAL_STRING(candidate_protocols[i].name, param + strlen("&candidate_protocol="));
+        free(url);
+    }
+
+    options.candidate_protocol = (livekit_pb_candidate_protocol_t)99;
+    TEST_ASSERT_FALSE(url_build(&options, &url));
+}
+
 // MARK: - E2E test cases
 
 TEST_CASE("connect", "[e2e]")
 {
     // Read first so the prompts don't interleave with network logs
-    char ssid[33], password[65], url[128], token[1024];
+    char ssid[33], password[65], url[128], token[1024], protocol[16];
     read_param("WIFI_SSID", ssid, sizeof(ssid));
     read_param("WIFI_PASSWORD", password, sizeof(password));
     read_param("LIVEKIT_URL", url, sizeof(url));
     read_param("TOKEN", token, sizeof(token));
+    read_param("CANDIDATE_PROTOCOL", protocol, sizeof(protocol));
+
+    url_build_options connect_options = { .server_url = url };
+    if (strcmp(protocol, "default") != 0) {
+        for (size_t i = 0; i < sizeof(candidate_protocols) / sizeof(candidate_protocols[0]); i++) {
+            if (strcmp(protocol, candidate_protocols[i].name) == 0) {
+                connect_options.has_candidate_protocol = true;
+                connect_options.candidate_protocol = candidate_protocols[i].value;
+                break;
+            }
+        }
+        TEST_ASSERT_TRUE_MESSAGE(connect_options.has_candidate_protocol, "Unknown candidate protocol");
+    }
 
     network_connect(ssid, password);
     unity_utils_record_free_mem(); // Exclude the network from the leak check
@@ -127,7 +173,11 @@ TEST_CASE("connect", "[e2e]")
     livekit_err_t res = livekit_room_create(&room_handle, &options);
     TEST_ASSERT_EQUAL_MESSAGE(LIVEKIT_ERR_NONE, res, "Failed to create room");
 
-    res = livekit_room_connect(room_handle, url, token);
+    if (connect_options.has_candidate_protocol) {
+        res = livekit_room_connect_with_options(room_handle, &connect_options, token);
+    } else {
+        res = livekit_room_connect(room_handle, url, token);
+    }
     TEST_ASSERT_EQUAL_MESSAGE(LIVEKIT_ERR_NONE, res, "Failed to start connection");
 
     for (int i = 0; i < 300 && livekit_room_get_state(room_handle) != LIVEKIT_CONNECTION_STATE_CONNECTED; i++) {

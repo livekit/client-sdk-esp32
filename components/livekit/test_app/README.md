@@ -42,5 +42,14 @@ idf.py set-target esp32s3 build
 pytest --target esp32s3
 ```
 
+The `connect` test uses the same server for three joins. The default case omits
+`candidate_protocol`, `tcp` requests ICE/TCP, and `tls` requests TURN/TLS.
+Each case checks that the room connects and closes. The SFU may ignore or
+downgrade a preference, so a pass does not prove which transport was selected.
+See [join-time protocol selection](https://github.com/livekit/livekit/pull/5267).
+
+Explicit `udp` has the same meaning as omitting the parameter. The URL test
+covers both forms. To run just the TLS case, use `pytest --target esp32s3 -k "connect and tls"`.
+
 > [!NOTE]
 > The board echoes the values it receives, so the Wi-Fi password and token appear in the device logs. Git ignores the _logs_ folder.
