@@ -287,6 +287,7 @@ peer_err_t peer_create(peer_handle_t *handle, peer_options_t *options)
 
      // Configuration for the default peer implementation
     esp_peer_default_cfg_t default_peer_cfg = {
+        .tcp_support = true,
         .data_ch_cfg = {
             .cache_timeout = 5000,
             .send_cache_size = 100 * 1024,
