@@ -28,7 +28,6 @@
 
 #include "protocol.h"
 #include "signaling.h"
-#include "url.h"
 #include "utils.h"
 
 static const char *TAG = "livekit_signaling";
@@ -395,16 +394,8 @@ signal_err_t signal_connect(signal_handle_t handle, const char* server_url, cons
     }
     signal_t *sg = (signal_t *)handle;
 
-    char* url = NULL;
-    url_build_options options = {
-        .server_url = server_url
-    };
-    if (!url_build(&options, &url)) {
-        return SIGNAL_ERR_INVALID_URL;
-    }
-    ESP_LOGI(TAG, "Connecting to server: %s", url);
-    esp_websocket_client_set_uri(sg->ws, url);
-    free(url);
+    ESP_LOGI(TAG, "Connecting to server: %s", server_url);
+    esp_websocket_client_set_uri(sg->ws, server_url);
 
     if (!sg->is_terminal_state) {
         // Initial connection (transport not created yet)

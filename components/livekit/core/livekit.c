@@ -22,7 +22,7 @@
 #include "data_stream_reader.h"
 #include "data_stream_writer.h"
 #include "system.h"
-#include "livekit.h"
+#include "livekit_internal.h"
 
 static const char *TAG = "livekit";
 
@@ -301,12 +301,19 @@ livekit_err_t livekit_room_destroy(livekit_room_handle_t handle)
 
 livekit_err_t livekit_room_connect(livekit_room_handle_t handle, const char *server_url, const char *token)
 {
-    if (handle == NULL || server_url == NULL || token == NULL) {
+    url_build_options options = { .server_url = server_url };
+    return livekit_room_connect_with_options(handle, &options, token);
+}
+
+livekit_err_t livekit_room_connect_with_options(
+    livekit_room_handle_t handle, const url_build_options *options, const char *token)
+{
+    if (handle == NULL || options == NULL || options->server_url == NULL || token == NULL) {
         return LIVEKIT_ERR_INVALID_ARG;
     }
     livekit_room_t *room = (livekit_room_t *)handle;
 
-    if (engine_connect(room->engine, server_url, token) != ENGINE_ERR_NONE) {
+    if (engine_connect(room->engine, options, token) != ENGINE_ERR_NONE) {
         ESP_LOGE(TAG, "Failed to connect engine");
         return LIVEKIT_ERR_OTHER;
     }

@@ -1241,17 +1241,22 @@ engine_err_t engine_destroy(engine_handle_t handle)
     return ENGINE_ERR_NONE;
 }
 
-engine_err_t engine_connect(engine_handle_t handle, const char* server_url, const char* token)
+engine_err_t engine_connect(engine_handle_t handle, const url_build_options *options, const char* token)
 {
-    if (handle == NULL || server_url == NULL || token == NULL) {
+    if (handle == NULL || options == NULL || token == NULL) {
         return ENGINE_ERR_INVALID_ARG;
     }
     engine_t *eng = (engine_t *)handle;
 
-    engine_event_t ev = {
-        .type = EV_CMD_CONNECT,
-        .detail.cmd_connect = { .server_url = strdup(server_url), .token = strdup(token) }
-    };
+    engine_event_t ev = { .type = EV_CMD_CONNECT };
+    if (!url_build(options, &ev.detail.cmd_connect.server_url)) {
+        return ENGINE_ERR_INVALID_ARG;
+    }
+    ev.detail.cmd_connect.token = strdup(token);
+    if (ev.detail.cmd_connect.token == NULL) {
+        event_free(&ev);
+        return ENGINE_ERR_NO_MEM;
+    }
     if (!event_enqueue(eng, &ev, true)) {
         event_free(&ev);
         return ENGINE_ERR_OTHER;

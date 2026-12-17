@@ -19,6 +19,7 @@
 #include "livekit_types.h"
 #include "common.h"
 #include "protocol.h"
+#include "url.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,7 +65,7 @@ engine_handle_t engine_init(const engine_options_t *options);
 engine_err_t engine_destroy(engine_handle_t handle);
 
 /// Connect the engine.
-engine_err_t engine_connect(engine_handle_t handle, const char* server_url, const char* token);
+engine_err_t engine_connect(engine_handle_t handle, const url_build_options *options, const char* token);
 
 /// Close the engine.
 engine_err_t engine_close(engine_handle_t handle);

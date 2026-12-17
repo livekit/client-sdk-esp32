@@ -39,7 +39,7 @@ static const char *TAG = "livekit_url";
     "&os_version=%s" \
     "&device_model=%d" \
     "&auto_subscribe=false" \
-    "&protocol=" URL_PARAM_PROTOCOL
+    "&protocol=" URL_PARAM_PROTOCOL "%s%s"
 
 bool url_build(const url_build_options *options, char **out_url)
 {
@@ -47,6 +47,17 @@ bool url_build(const url_build_options *options, char **out_url)
         options == NULL ||
         options->server_url == NULL) {
         return false;
+    }
+    const char *protocol = NULL;
+    if (options->has_candidate_protocol) {
+        switch (options->candidate_protocol) {
+            case LIVEKIT_PB_CANDIDATE_PROTOCOL_UDP: protocol = "udp"; break;
+            case LIVEKIT_PB_CANDIDATE_PROTOCOL_TCP: protocol = "tcp"; break;
+            case LIVEKIT_PB_CANDIDATE_PROTOCOL_TLS: protocol = "tls"; break;
+            default:
+                ESP_LOGE(TAG, "Unsupported candidate protocol");
+                return false;
+        }
     }
     size_t server_url_len = strlen(options->server_url);
     if (server_url_len < 1) {
@@ -68,14 +79,13 @@ bool url_build(const url_build_options *options, char **out_url)
     const char* idf_version = esp_get_idf_version();
 
     // TODO: Now that token is not included in the URL, use a fixed size buffer
-    asprintf(out_url, URL_FORMAT,
+    int len = asprintf(out_url, URL_FORMAT,
         options->server_url,
         separator,
         idf_version,
-        model_code
+        model_code,
+        protocol ? "&candidate_protocol=" : "",
+        protocol ? protocol : ""
     );
-    if (*out_url == NULL) {
-        return false;
-    }
-    return true;
+    return len >= 0;
 }

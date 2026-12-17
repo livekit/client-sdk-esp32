@@ -17,6 +17,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include "livekit_rtc.pb.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,6 +26,8 @@ extern "C" {
 /// Options for building a signaling URL.
 typedef struct {
     const char *server_url;
+    bool has_candidate_protocol; ///< Distinguishes omitted preference from explicit UDP (zero).
+    livekit_pb_candidate_protocol_t candidate_protocol;
 } url_build_options;
 
 /// Constructs a signaling URL.
