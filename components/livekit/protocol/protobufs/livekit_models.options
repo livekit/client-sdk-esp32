@@ -16,12 +16,17 @@ livekit_pb.ParticipantInfo.is_publisher type:FT_IGNORE
 livekit_pb.ParticipantInfo.attributes type:FT_IGNORE
 livekit_pb.ParticipantInfo.disconnect_reason type:FT_IGNORE
 livekit_pb.ParticipantInfo.kind_details type:FT_IGNORE
+livekit_pb.ParticipantInfo.data_tracks type:FT_IGNORE
+livekit_pb.ParticipantInfo.client_protocol type:FT_IGNORE
+livekit_pb.ParticipantInfo.capabilities type:FT_IGNORE
 
 livekit_pb.ParticipantPermission.hidden type:FT_IGNORE
 livekit_pb.ParticipantPermission.recorder type:FT_IGNORE
 livekit_pb.ParticipantPermission.can_publish_sources type:FT_IGNORE
 livekit_pb.ParticipantPermission.can_update_metadata type:FT_IGNORE
 livekit_pb.ParticipantPermission.can_subscribe_metrics type:FT_IGNORE
+livekit_pb.ParticipantPermission.can_manage_agent_session type:FT_IGNORE
+livekit_pb.ParticipantPermission.can_receive_sensitive_data type:FT_IGNORE
 
 livekit_pb.VideoLayer.bitrate type:FT_IGNORE
 livekit_pb.VideoLayer.spatial_layer type:FT_IGNORE
@@ -105,6 +110,7 @@ livekit_pb.TrackInfo.stream type:FT_IGNORE
 livekit_pb.TrackInfo.version type:FT_IGNORE
 livekit_pb.TrackInfo.audio_features max_count:8
 livekit_pb.TrackInfo.backup_codec_policy type:FT_IGNORE
+livekit_pb.TrackInfo.packet_trailer_features type:FT_IGNORE
 
 livekit_pb.Room.sid type:FT_POINTER
 livekit_pb.Room.name type:FT_POINTER
