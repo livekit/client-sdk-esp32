@@ -69,9 +69,6 @@ PB_BIND(LIVEKIT_PB_VIDEO_LAYER, livekit_pb_video_layer_t, AUTO)
 PB_BIND(LIVEKIT_PB_DATA_PACKET, livekit_pb_data_packet_t, AUTO)
 
 
-PB_BIND(LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY, livekit_pb_data_packet_metadata_entry_t, AUTO)
-
-
 PB_BIND(LIVEKIT_PB_ENCRYPTED_PACKET, livekit_pb_encrypted_packet_t, AUTO)
 
 

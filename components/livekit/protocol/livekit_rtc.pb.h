@@ -107,7 +107,6 @@ typedef struct livekit_pb_add_track_request {
     livekit_pb_backup_codec_policy_t backup_codec_policy;
     pb_size_t audio_features_count;
     livekit_pb_audio_track_feature_t audio_features[1];
-    pb_callback_t packet_trailer_features;
 } livekit_pb_add_track_request_t;
 
 typedef struct livekit_pb_publish_data_track_request {
@@ -521,16 +520,6 @@ typedef struct livekit_pb_signal_request {
         livekit_pb_update_local_audio_track_t update_audio_track;
         /* Update local video track settings */
         livekit_pb_update_local_video_track_t update_video_track;
-        /* Publish a data track */
-        livekit_pb_publish_data_track_request_t publish_data_track_request;
-        /* Unpublish a data track */
-        livekit_pb_unpublish_data_track_request_t unpublish_data_track_request;
-        /* Update subscription state for one or more data tracks */
-        livekit_pb_update_data_subscription_t update_data_subscription;
-        /* Store a data blob. */
-        livekit_pb_store_data_blob_request_t store_data_blob_request;
-        /* Retrieve a stored data blob. */
-        livekit_pb_get_data_blob_request_t get_data_blob_request;
     } message;
 } livekit_pb_signal_request_t;
 
@@ -561,18 +550,6 @@ typedef struct livekit_pb_signal_response {
         int64_t pong; /* deprecated by pong_resp (message Pong) */
         /* respond to Ping */
         livekit_pb_pong_t pong_resp;
-        /* Sent in response to `PublishDataTrackRequest`. */
-        livekit_pb_publish_data_track_response_t publish_data_track_response;
-        /* Sent in response to `UnpublishDataTrackRequest` or SFU-initiated unpublish. */
-        livekit_pb_unpublish_data_track_response_t unpublish_data_track_response;
-        /* Sent to data track subscribers to provide mapping from track SIDs to handles. */
-        livekit_pb_data_track_subscriber_handles_t data_track_subscriber_handles;
-        /* Sent in response to `StoreDataBlobRequest`. */
-        livekit_pb_store_data_blob_response_t store_data_blob_response;
-        /* Sent in response to `GetDataBlobRequest`. */
-        livekit_pb_get_data_blob_response_t get_data_blob_response;
-        /* Sent to data track publisher to indicate a change in demand. */
-        livekit_pb_data_track_demand_update_t data_track_demand_update;
     } message;
 } livekit_pb_signal_response_t;
 
@@ -696,7 +673,6 @@ extern "C" {
 #define livekit_pb_add_track_request_t_source_ENUMTYPE livekit_pb_track_source_t
 #define livekit_pb_add_track_request_t_backup_codec_policy_ENUMTYPE livekit_pb_backup_codec_policy_t
 #define livekit_pb_add_track_request_t_audio_features_ENUMTYPE livekit_pb_audio_track_feature_t
-#define livekit_pb_add_track_request_t_packet_trailer_features_ENUMTYPE livekit_pb_packet_trailer_feature_t
 
 #define livekit_pb_publish_data_track_request_t_encryption_ENUMTYPE livekit_pb_encryption_type_t
 
@@ -780,7 +756,7 @@ extern "C" {
 #define LIVEKIT_PB_SIGNAL_REQUEST_INIT_DEFAULT   {0, {LIVEKIT_PB_SESSION_DESCRIPTION_INIT_DEFAULT}}
 #define LIVEKIT_PB_SIGNAL_RESPONSE_INIT_DEFAULT  {0, {LIVEKIT_PB_JOIN_RESPONSE_INIT_DEFAULT}}
 #define LIVEKIT_PB_SIMULCAST_CODEC_INIT_DEFAULT  {{{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, _LIVEKIT_PB_VIDEO_LAYER_MODE_MIN}
-#define LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_DEFAULT {"", "", _LIVEKIT_PB_TRACK_TYPE_MIN, 0, 0, 0, _LIVEKIT_PB_TRACK_SOURCE_MIN, 0, {LIVEKIT_PB_VIDEO_LAYER_INIT_DEFAULT}, _LIVEKIT_PB_BACKUP_CODEC_POLICY_MIN, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}, {{NULL}, NULL}}
+#define LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_DEFAULT {"", "", _LIVEKIT_PB_TRACK_TYPE_MIN, 0, 0, 0, _LIVEKIT_PB_TRACK_SOURCE_MIN, 0, {LIVEKIT_PB_VIDEO_LAYER_INIT_DEFAULT}, _LIVEKIT_PB_BACKUP_CODEC_POLICY_MIN, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}}
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_REQUEST_INIT_DEFAULT {0, {{NULL}, NULL}, _LIVEKIT_PB_ENCRYPTION_TYPE_MIN, false, LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_INIT_DEFAULT, false, LIVEKIT_PB_DATA_TRACK_SCHEMA_ID_INIT_DEFAULT}
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_RESPONSE_INIT_DEFAULT {false, LIVEKIT_PB_DATA_TRACK_INFO_INIT_DEFAULT}
 #define LIVEKIT_PB_UNPUBLISH_DATA_TRACK_REQUEST_INIT_DEFAULT {0}
@@ -844,7 +820,7 @@ extern "C" {
 #define LIVEKIT_PB_SIGNAL_REQUEST_INIT_ZERO      {0, {LIVEKIT_PB_SESSION_DESCRIPTION_INIT_ZERO}}
 #define LIVEKIT_PB_SIGNAL_RESPONSE_INIT_ZERO     {0, {LIVEKIT_PB_JOIN_RESPONSE_INIT_ZERO}}
 #define LIVEKIT_PB_SIMULCAST_CODEC_INIT_ZERO     {{{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, _LIVEKIT_PB_VIDEO_LAYER_MODE_MIN}
-#define LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_ZERO   {"", "", _LIVEKIT_PB_TRACK_TYPE_MIN, 0, 0, 0, _LIVEKIT_PB_TRACK_SOURCE_MIN, 0, {LIVEKIT_PB_VIDEO_LAYER_INIT_ZERO}, _LIVEKIT_PB_BACKUP_CODEC_POLICY_MIN, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}, {{NULL}, NULL}}
+#define LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_ZERO   {"", "", _LIVEKIT_PB_TRACK_TYPE_MIN, 0, 0, 0, _LIVEKIT_PB_TRACK_SOURCE_MIN, 0, {LIVEKIT_PB_VIDEO_LAYER_INIT_ZERO}, _LIVEKIT_PB_BACKUP_CODEC_POLICY_MIN, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}}
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_REQUEST_INIT_ZERO {0, {{NULL}, NULL}, _LIVEKIT_PB_ENCRYPTION_TYPE_MIN, false, LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_INIT_ZERO, false, LIVEKIT_PB_DATA_TRACK_SCHEMA_ID_INIT_ZERO}
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_RESPONSE_INIT_ZERO {false, LIVEKIT_PB_DATA_TRACK_INFO_INIT_ZERO}
 #define LIVEKIT_PB_UNPUBLISH_DATA_TRACK_REQUEST_INIT_ZERO {0}
@@ -921,7 +897,6 @@ extern "C" {
 #define LIVEKIT_PB_ADD_TRACK_REQUEST_LAYERS_TAG  9
 #define LIVEKIT_PB_ADD_TRACK_REQUEST_BACKUP_CODEC_POLICY_TAG 16
 #define LIVEKIT_PB_ADD_TRACK_REQUEST_AUDIO_FEATURES_TAG 17
-#define LIVEKIT_PB_ADD_TRACK_REQUEST_PACKET_TRAILER_FEATURES_TAG 18
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_REQUEST_PUB_HANDLE_TAG 1
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_REQUEST_NAME_TAG 2
 #define LIVEKIT_PB_PUBLISH_DATA_TRACK_REQUEST_ENCRYPTION_TAG 3
@@ -1073,11 +1048,6 @@ extern "C" {
 #define LIVEKIT_PB_SIGNAL_REQUEST_PING_REQ_TAG   16
 #define LIVEKIT_PB_SIGNAL_REQUEST_UPDATE_AUDIO_TRACK_TAG 17
 #define LIVEKIT_PB_SIGNAL_REQUEST_UPDATE_VIDEO_TRACK_TAG 18
-#define LIVEKIT_PB_SIGNAL_REQUEST_PUBLISH_DATA_TRACK_REQUEST_TAG 19
-#define LIVEKIT_PB_SIGNAL_REQUEST_UNPUBLISH_DATA_TRACK_REQUEST_TAG 20
-#define LIVEKIT_PB_SIGNAL_REQUEST_UPDATE_DATA_SUBSCRIPTION_TAG 21
-#define LIVEKIT_PB_SIGNAL_REQUEST_STORE_DATA_BLOB_REQUEST_TAG 22
-#define LIVEKIT_PB_SIGNAL_REQUEST_GET_DATA_BLOB_REQUEST_TAG 23
 #define LIVEKIT_PB_PONG_LAST_PING_TIMESTAMP_TAG  1
 #define LIVEKIT_PB_PONG_TIMESTAMP_TAG            2
 #define LIVEKIT_PB_SIGNAL_RESPONSE_JOIN_TAG      1
@@ -1089,12 +1059,6 @@ extern "C" {
 #define LIVEKIT_PB_SIGNAL_RESPONSE_ROOM_UPDATE_TAG 11
 #define LIVEKIT_PB_SIGNAL_RESPONSE_PONG_TAG      18
 #define LIVEKIT_PB_SIGNAL_RESPONSE_PONG_RESP_TAG 20
-#define LIVEKIT_PB_SIGNAL_RESPONSE_PUBLISH_DATA_TRACK_RESPONSE_TAG 27
-#define LIVEKIT_PB_SIGNAL_RESPONSE_UNPUBLISH_DATA_TRACK_RESPONSE_TAG 28
-#define LIVEKIT_PB_SIGNAL_RESPONSE_DATA_TRACK_SUBSCRIBER_HANDLES_TAG 29
-#define LIVEKIT_PB_SIGNAL_RESPONSE_STORE_DATA_BLOB_RESPONSE_TAG 30
-#define LIVEKIT_PB_SIGNAL_RESPONSE_GET_DATA_BLOB_RESPONSE_TAG 31
-#define LIVEKIT_PB_SIGNAL_RESPONSE_DATA_TRACK_DEMAND_UPDATE_TAG 32
 #define LIVEKIT_PB_REGION_SETTINGS_REGIONS_TAG   1
 #define LIVEKIT_PB_REGION_INFO_REGION_TAG        1
 #define LIVEKIT_PB_REGION_INFO_URL_TAG           2
@@ -1145,12 +1109,7 @@ X(a, STATIC,   ONEOF,    INT64,    (message,ping,message.ping),  14) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (message,update_metadata,message.update_metadata),  15) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (message,ping_req,message.ping_req),  16) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (message,update_audio_track,message.update_audio_track),  17) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,update_video_track,message.update_video_track),  18) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,publish_data_track_request,message.publish_data_track_request),  19) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,unpublish_data_track_request,message.unpublish_data_track_request),  20) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,update_data_subscription,message.update_data_subscription),  21) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,store_data_blob_request,message.store_data_blob_request),  22) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,get_data_blob_request,message.get_data_blob_request),  23)
+X(a, STATIC,   ONEOF,    MESSAGE,  (message,update_video_track,message.update_video_track),  18)
 #define LIVEKIT_PB_SIGNAL_REQUEST_CALLBACK NULL
 #define LIVEKIT_PB_SIGNAL_REQUEST_DEFAULT NULL
 #define livekit_pb_signal_request_t_message_offer_MSGTYPE livekit_pb_session_description_t
@@ -1168,11 +1127,6 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (message,get_data_blob_request,message.get_da
 #define livekit_pb_signal_request_t_message_ping_req_MSGTYPE livekit_pb_ping_t
 #define livekit_pb_signal_request_t_message_update_audio_track_MSGTYPE livekit_pb_update_local_audio_track_t
 #define livekit_pb_signal_request_t_message_update_video_track_MSGTYPE livekit_pb_update_local_video_track_t
-#define livekit_pb_signal_request_t_message_publish_data_track_request_MSGTYPE livekit_pb_publish_data_track_request_t
-#define livekit_pb_signal_request_t_message_unpublish_data_track_request_MSGTYPE livekit_pb_unpublish_data_track_request_t
-#define livekit_pb_signal_request_t_message_update_data_subscription_MSGTYPE livekit_pb_update_data_subscription_t
-#define livekit_pb_signal_request_t_message_store_data_blob_request_MSGTYPE livekit_pb_store_data_blob_request_t
-#define livekit_pb_signal_request_t_message_get_data_blob_request_MSGTYPE livekit_pb_get_data_blob_request_t
 
 #define LIVEKIT_PB_SIGNAL_RESPONSE_FIELDLIST(X, a) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (message,join,message.join),   1) \
@@ -1183,13 +1137,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (message,update,message.update),   5) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (message,leave,message.leave),   8) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (message,room_update,message.room_update),  11) \
 X(a, STATIC,   ONEOF,    INT64,    (message,pong,message.pong),  18) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,pong_resp,message.pong_resp),  20) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,publish_data_track_response,message.publish_data_track_response),  27) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,unpublish_data_track_response,message.unpublish_data_track_response),  28) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,data_track_subscriber_handles,message.data_track_subscriber_handles),  29) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,store_data_blob_response,message.store_data_blob_response),  30) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,get_data_blob_response,message.get_data_blob_response),  31) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (message,data_track_demand_update,message.data_track_demand_update),  32)
+X(a, STATIC,   ONEOF,    MESSAGE,  (message,pong_resp,message.pong_resp),  20)
 #define LIVEKIT_PB_SIGNAL_RESPONSE_CALLBACK NULL
 #define LIVEKIT_PB_SIGNAL_RESPONSE_DEFAULT NULL
 #define livekit_pb_signal_response_t_message_join_MSGTYPE livekit_pb_join_response_t
@@ -1200,12 +1148,6 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (message,data_track_demand_update,message.dat
 #define livekit_pb_signal_response_t_message_leave_MSGTYPE livekit_pb_leave_request_t
 #define livekit_pb_signal_response_t_message_room_update_MSGTYPE livekit_pb_room_update_t
 #define livekit_pb_signal_response_t_message_pong_resp_MSGTYPE livekit_pb_pong_t
-#define livekit_pb_signal_response_t_message_publish_data_track_response_MSGTYPE livekit_pb_publish_data_track_response_t
-#define livekit_pb_signal_response_t_message_unpublish_data_track_response_MSGTYPE livekit_pb_unpublish_data_track_response_t
-#define livekit_pb_signal_response_t_message_data_track_subscriber_handles_MSGTYPE livekit_pb_data_track_subscriber_handles_t
-#define livekit_pb_signal_response_t_message_store_data_blob_response_MSGTYPE livekit_pb_store_data_blob_response_t
-#define livekit_pb_signal_response_t_message_get_data_blob_response_MSGTYPE livekit_pb_get_data_blob_response_t
-#define livekit_pb_signal_response_t_message_data_track_demand_update_MSGTYPE livekit_pb_data_track_demand_update_t
 
 #define LIVEKIT_PB_SIMULCAST_CODEC_FIELDLIST(X, a) \
 X(a, CALLBACK, SINGULAR, STRING,   codec,             1) \
@@ -1226,9 +1168,8 @@ X(a, STATIC,   SINGULAR, BOOL,     muted,             6) \
 X(a, STATIC,   SINGULAR, UENUM,    source,            8) \
 X(a, STATIC,   REPEATED, MESSAGE,  layers,            9) \
 X(a, STATIC,   SINGULAR, UENUM,    backup_codec_policy,  16) \
-X(a, STATIC,   REPEATED, UENUM,    audio_features,   17) \
-X(a, CALLBACK, REPEATED, UENUM,    packet_trailer_features,  18)
-#define LIVEKIT_PB_ADD_TRACK_REQUEST_CALLBACK pb_default_field_callback
+X(a, STATIC,   REPEATED, UENUM,    audio_features,   17)
+#define LIVEKIT_PB_ADD_TRACK_REQUEST_CALLBACK NULL
 #define LIVEKIT_PB_ADD_TRACK_REQUEST_DEFAULT NULL
 #define livekit_pb_add_track_request_t_layers_MSGTYPE livekit_pb_video_layer_t
 
@@ -1833,7 +1774,6 @@ extern const pb_msgdesc_t livekit_pb_media_sections_requirement_t_msg;
 /* livekit_pb_SignalRequest_size depends on runtime parameters */
 /* livekit_pb_SignalResponse_size depends on runtime parameters */
 /* livekit_pb_SimulcastCodec_size depends on runtime parameters */
-/* livekit_pb_AddTrackRequest_size depends on runtime parameters */
 /* livekit_pb_PublishDataTrackRequest_size depends on runtime parameters */
 /* livekit_pb_DataTrackSubscriberHandles_size depends on runtime parameters */
 /* livekit_pb_DataTrackSubscriberHandles_PublishedDataTrack_size depends on runtime parameters */
@@ -1876,11 +1816,8 @@ extern const pb_msgdesc_t livekit_pb_media_sections_requirement_t_msg;
 /* livekit_pb_RequestResponse_size depends on runtime parameters */
 /* livekit_pb_JoinRequest_size depends on runtime parameters */
 /* livekit_pb_WrappedJoinRequest_size depends on runtime parameters */
-#if defined(livekit_pb_DataTrackInfo_size)
-#define LIVEKIT_PB_PUBLISH_DATA_TRACK_RESPONSE_SIZE (6 + livekit_pb_DataTrackInfo_size)
-#define LIVEKIT_PB_UNPUBLISH_DATA_TRACK_RESPONSE_SIZE (6 + livekit_pb_DataTrackInfo_size)
-#endif
-#define LIVEKIT_LIVEKIT_RTC_PB_H_MAX_SIZE        LIVEKIT_PB_PING_SIZE
+#define LIVEKIT_LIVEKIT_RTC_PB_H_MAX_SIZE        LIVEKIT_PB_ADD_TRACK_REQUEST_SIZE
+#define LIVEKIT_PB_ADD_TRACK_REQUEST_SIZE        69
 #define LIVEKIT_PB_CONNECTION_SETTINGS_SIZE      12
 #define LIVEKIT_PB_DATA_TRACK_DEMAND_UPDATE_SIZE 8
 #define LIVEKIT_PB_FEC_PROTECTION_SIZE           4
@@ -1893,6 +1830,10 @@ extern const pb_msgdesc_t livekit_pb_media_sections_requirement_t_msg;
 #define LIVEKIT_PB_TRACK_PUBLISHED_RESPONSE_SIZE 0
 #define LIVEKIT_PB_TRACK_SUBSCRIBED_SIZE         0
 #define LIVEKIT_PB_UNPUBLISH_DATA_TRACK_REQUEST_SIZE 6
+#if defined(livekit_pb_DataTrackInfo_size)
+#define LIVEKIT_PB_PUBLISH_DATA_TRACK_RESPONSE_SIZE (6 + livekit_pb_DataTrackInfo_size)
+#define LIVEKIT_PB_UNPUBLISH_DATA_TRACK_RESPONSE_SIZE (6 + livekit_pb_DataTrackInfo_size)
+#endif
 #if defined(livekit_pb_DataBlob_size)
 #define LIVEKIT_PB_GET_DATA_BLOB_RESPONSE_SIZE   (12 + livekit_pb_DataBlob_size)
 #define LIVEKIT_PB_STORE_DATA_BLOB_REQUEST_SIZE  (12 + livekit_pb_DataBlob_size)

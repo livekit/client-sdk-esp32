@@ -518,13 +518,7 @@ typedef struct livekit_pb_video_layer {
     uint32_t width;
     uint32_t height;
     uint32_t ssrc;
-    uint32_t repair_ssrc;
 } livekit_pb_video_layer_t;
-
-typedef struct livekit_pb_data_packet_metadata_entry {
-    pb_callback_t key;
-    pb_callback_t value;
-} livekit_pb_data_packet_metadata_entry_t;
 
 typedef struct livekit_pb_encrypted_packet {
     livekit_pb_encryption_type_t encryption_type;
@@ -585,8 +579,6 @@ typedef struct livekit_pb_rpc_request {
     char *payload;
     uint32_t response_timeout_ms;
     uint32_t version;
-    /* Compressed payload data. When set, this field is used instead of `payload`. */
-    pb_callback_t compressed_payload;
 } livekit_pb_rpc_request_t;
 
 typedef struct livekit_pb_rpc_ack {
@@ -604,8 +596,6 @@ typedef struct livekit_pb_rpc_response {
     union {
         char *payload;
         livekit_pb_rpc_error_t error;
-        /* Compressed payload data. When set, this field is used instead of `payload`. */
-        pb_callback_t compressed_payload;
     } value;
 } livekit_pb_rpc_response_t;
 
@@ -630,8 +620,6 @@ typedef struct livekit_pb_data_packet {
     uint32_t sequence;
     /* sid of the user that sent the message */
     char participant_sid[32];
-    /* Set by LiveKit services only. LiveKit Cloud drops packets from other participants that set it. */
-    pb_callback_t metadata;
 } livekit_pb_data_packet_t;
 
 typedef struct livekit_pb_participant_tracks {
@@ -662,9 +650,6 @@ typedef struct livekit_pb_client_info {
     char device_model[4];
     /* client protocol version */
     int32_t client_protocol;
-    /* capabilities the client advertises. Populated automatically by each SDK;
- not a user-configurable setting. */
-    pb_callback_t capabilities;
 } livekit_pb_client_info_t;
 
 /* server provided client configuration */
@@ -849,9 +834,6 @@ typedef struct livekit_pb_data_stream_header {
         livekit_pb_data_stream_text_header_t text_header;
         livekit_pb_data_stream_byte_header_t byte_header;
     } content_header;
-    /* Optional inline content so that a data stream can be sent as a single packet for short payloads. */
-    pb_callback_t inline_content; /* content as binary (bytes) */
-    livekit_pb_data_stream_compression_type_t compression;
 } livekit_pb_data_stream_header_t;
 
 typedef struct livekit_pb_data_stream_chunk {
@@ -1078,7 +1060,6 @@ extern "C" {
 #define livekit_pb_video_layer_t_quality_ENUMTYPE livekit_pb_video_quality_t
 
 
-
 #define livekit_pb_encrypted_packet_t_encryption_type_ENUMTYPE livekit_pb_encryption_type_t
 
 
@@ -1096,7 +1077,6 @@ extern "C" {
 #define livekit_pb_server_info_t_edition_ENUMTYPE livekit_pb_server_info_edition_t
 
 #define livekit_pb_client_info_t_sdk_ENUMTYPE livekit_pb_client_info_sdk_t
-#define livekit_pb_client_info_t_capabilities_ENUMTYPE livekit_pb_client_info_capability_t
 
 #define livekit_pb_client_configuration_t_resume_connection_ENUMTYPE livekit_pb_client_config_setting_t
 #define livekit_pb_client_configuration_t_force_relay_ENUMTYPE livekit_pb_client_config_setting_t
@@ -1116,7 +1096,6 @@ extern "C" {
 
 
 
-#define livekit_pb_data_stream_header_t_compression_ENUMTYPE livekit_pb_data_stream_compression_type_t
 
 
 
@@ -1149,9 +1128,8 @@ extern "C" {
 #define LIVEKIT_PB_DATA_TRACK_SUBSCRIPTION_OPTIONS_INIT_DEFAULT {false, 0}
 #define LIVEKIT_PB_DATA_BLOB_KEY_INIT_DEFAULT    {0, {{{NULL}, NULL}}}
 #define LIVEKIT_PB_DATA_BLOB_INIT_DEFAULT        {false, LIVEKIT_PB_DATA_BLOB_KEY_INIT_DEFAULT, {{NULL}, NULL}}
-#define LIVEKIT_PB_VIDEO_LAYER_INIT_DEFAULT      {_LIVEKIT_PB_VIDEO_QUALITY_MIN, 0, 0, 0, 0}
-#define LIVEKIT_PB_DATA_PACKET_INIT_DEFAULT      {0, {LIVEKIT_PB_USER_PACKET_INIT_DEFAULT}, NULL, 0, NULL, 0, "", {{NULL}, NULL}}
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_INIT_DEFAULT {{{NULL}, NULL}, {{NULL}, NULL}}
+#define LIVEKIT_PB_VIDEO_LAYER_INIT_DEFAULT      {_LIVEKIT_PB_VIDEO_QUALITY_MIN, 0, 0, 0}
+#define LIVEKIT_PB_DATA_PACKET_INIT_DEFAULT      {0, {LIVEKIT_PB_USER_PACKET_INIT_DEFAULT}, NULL, 0, NULL, 0, ""}
 #define LIVEKIT_PB_ENCRYPTED_PACKET_INIT_DEFAULT {_LIVEKIT_PB_ENCRYPTION_TYPE_MIN, {{NULL}, NULL}, 0, {{NULL}, NULL}}
 #define LIVEKIT_PB_ENCRYPTED_PACKET_PAYLOAD_INIT_DEFAULT {0, {LIVEKIT_PB_USER_PACKET_INIT_DEFAULT}}
 #define LIVEKIT_PB_SPEAKER_INFO_INIT_DEFAULT     {{{NULL}, NULL}, 0, 0}
@@ -1160,13 +1138,13 @@ extern "C" {
 #define LIVEKIT_PB_TRANSCRIPTION_INIT_DEFAULT    {{{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}}
 #define LIVEKIT_PB_TRANSCRIPTION_SEGMENT_INIT_DEFAULT {{{NULL}, NULL}, {{NULL}, NULL}, 0, 0, 0, {{NULL}, NULL}}
 #define LIVEKIT_PB_CHAT_MESSAGE_INIT_DEFAULT     {{{NULL}, NULL}, 0, false, 0, {{NULL}, NULL}, 0, 0}
-#define LIVEKIT_PB_RPC_REQUEST_INIT_DEFAULT      {"", NULL, NULL, 0, 0, {{NULL}, NULL}}
+#define LIVEKIT_PB_RPC_REQUEST_INIT_DEFAULT      {"", NULL, NULL, 0, 0}
 #define LIVEKIT_PB_RPC_ACK_INIT_DEFAULT          {""}
 #define LIVEKIT_PB_RPC_RESPONSE_INIT_DEFAULT     {"", 0, {NULL}}
 #define LIVEKIT_PB_RPC_ERROR_INIT_DEFAULT        {0, NULL}
 #define LIVEKIT_PB_PARTICIPANT_TRACKS_INIT_DEFAULT {{{NULL}, NULL}, {{NULL}, NULL}}
 #define LIVEKIT_PB_SERVER_INFO_INIT_DEFAULT      {_LIVEKIT_PB_SERVER_INFO_EDITION_MIN, {{NULL}, NULL}, 0, {{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, 0}
-#define LIVEKIT_PB_CLIENT_INFO_INIT_DEFAULT      {_LIVEKIT_PB_CLIENT_INFO_SDK_MIN, "", 0, "", "", "", 0, {{NULL}, NULL}}
+#define LIVEKIT_PB_CLIENT_INFO_INIT_DEFAULT      {_LIVEKIT_PB_CLIENT_INFO_SDK_MIN, "", 0, "", "", "", 0}
 #define LIVEKIT_PB_CLIENT_CONFIGURATION_INIT_DEFAULT {_LIVEKIT_PB_CLIENT_CONFIG_SETTING_MIN, _LIVEKIT_PB_CLIENT_CONFIG_SETTING_MIN}
 #define LIVEKIT_PB_VIDEO_CONFIGURATION_INIT_DEFAULT {_LIVEKIT_PB_CLIENT_CONFIG_SETTING_MIN}
 #define LIVEKIT_PB_DISABLED_CODECS_INIT_DEFAULT  {{{NULL}, NULL}, {{NULL}, NULL}}
@@ -1182,7 +1160,7 @@ extern "C" {
 #define LIVEKIT_PB_DATA_STREAM_INIT_DEFAULT      {0}
 #define LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_INIT_DEFAULT {0}
 #define LIVEKIT_PB_DATA_STREAM_BYTE_HEADER_INIT_DEFAULT {0}
-#define LIVEKIT_PB_DATA_STREAM_HEADER_INIT_DEFAULT {"", 0, NULL, false, 0, 0, {LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_INIT_DEFAULT}, {{NULL}, NULL}, _LIVEKIT_PB_DATA_STREAM_COMPRESSION_TYPE_MIN}
+#define LIVEKIT_PB_DATA_STREAM_HEADER_INIT_DEFAULT {"", 0, NULL, false, 0, 0, {LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_INIT_DEFAULT}}
 #define LIVEKIT_PB_DATA_STREAM_CHUNK_INIT_DEFAULT {"", 0, NULL, 0}
 #define LIVEKIT_PB_DATA_STREAM_TRAILER_INIT_DEFAULT {"", ""}
 #define LIVEKIT_PB_FILTER_PARAMS_INIT_DEFAULT    {{{NULL}, NULL}, {{NULL}, NULL}}
@@ -1211,9 +1189,8 @@ extern "C" {
 #define LIVEKIT_PB_DATA_TRACK_SUBSCRIPTION_OPTIONS_INIT_ZERO {false, 0}
 #define LIVEKIT_PB_DATA_BLOB_KEY_INIT_ZERO       {0, {{{NULL}, NULL}}}
 #define LIVEKIT_PB_DATA_BLOB_INIT_ZERO           {false, LIVEKIT_PB_DATA_BLOB_KEY_INIT_ZERO, {{NULL}, NULL}}
-#define LIVEKIT_PB_VIDEO_LAYER_INIT_ZERO         {_LIVEKIT_PB_VIDEO_QUALITY_MIN, 0, 0, 0, 0}
-#define LIVEKIT_PB_DATA_PACKET_INIT_ZERO         {0, {LIVEKIT_PB_USER_PACKET_INIT_ZERO}, NULL, 0, NULL, 0, "", {{NULL}, NULL}}
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_INIT_ZERO {{{NULL}, NULL}, {{NULL}, NULL}}
+#define LIVEKIT_PB_VIDEO_LAYER_INIT_ZERO         {_LIVEKIT_PB_VIDEO_QUALITY_MIN, 0, 0, 0}
+#define LIVEKIT_PB_DATA_PACKET_INIT_ZERO         {0, {LIVEKIT_PB_USER_PACKET_INIT_ZERO}, NULL, 0, NULL, 0, ""}
 #define LIVEKIT_PB_ENCRYPTED_PACKET_INIT_ZERO    {_LIVEKIT_PB_ENCRYPTION_TYPE_MIN, {{NULL}, NULL}, 0, {{NULL}, NULL}}
 #define LIVEKIT_PB_ENCRYPTED_PACKET_PAYLOAD_INIT_ZERO {0, {LIVEKIT_PB_USER_PACKET_INIT_ZERO}}
 #define LIVEKIT_PB_SPEAKER_INFO_INIT_ZERO        {{{NULL}, NULL}, 0, 0}
@@ -1222,13 +1199,13 @@ extern "C" {
 #define LIVEKIT_PB_TRANSCRIPTION_INIT_ZERO       {{{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}}
 #define LIVEKIT_PB_TRANSCRIPTION_SEGMENT_INIT_ZERO {{{NULL}, NULL}, {{NULL}, NULL}, 0, 0, 0, {{NULL}, NULL}}
 #define LIVEKIT_PB_CHAT_MESSAGE_INIT_ZERO        {{{NULL}, NULL}, 0, false, 0, {{NULL}, NULL}, 0, 0}
-#define LIVEKIT_PB_RPC_REQUEST_INIT_ZERO         {"", NULL, NULL, 0, 0, {{NULL}, NULL}}
+#define LIVEKIT_PB_RPC_REQUEST_INIT_ZERO         {"", NULL, NULL, 0, 0}
 #define LIVEKIT_PB_RPC_ACK_INIT_ZERO             {""}
 #define LIVEKIT_PB_RPC_RESPONSE_INIT_ZERO        {"", 0, {NULL}}
 #define LIVEKIT_PB_RPC_ERROR_INIT_ZERO           {0, NULL}
 #define LIVEKIT_PB_PARTICIPANT_TRACKS_INIT_ZERO  {{{NULL}, NULL}, {{NULL}, NULL}}
 #define LIVEKIT_PB_SERVER_INFO_INIT_ZERO         {_LIVEKIT_PB_SERVER_INFO_EDITION_MIN, {{NULL}, NULL}, 0, {{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, 0}
-#define LIVEKIT_PB_CLIENT_INFO_INIT_ZERO         {_LIVEKIT_PB_CLIENT_INFO_SDK_MIN, "", 0, "", "", "", 0, {{NULL}, NULL}}
+#define LIVEKIT_PB_CLIENT_INFO_INIT_ZERO         {_LIVEKIT_PB_CLIENT_INFO_SDK_MIN, "", 0, "", "", "", 0}
 #define LIVEKIT_PB_CLIENT_CONFIGURATION_INIT_ZERO {_LIVEKIT_PB_CLIENT_CONFIG_SETTING_MIN, _LIVEKIT_PB_CLIENT_CONFIG_SETTING_MIN}
 #define LIVEKIT_PB_VIDEO_CONFIGURATION_INIT_ZERO {_LIVEKIT_PB_CLIENT_CONFIG_SETTING_MIN}
 #define LIVEKIT_PB_DISABLED_CODECS_INIT_ZERO     {{{NULL}, NULL}, {{NULL}, NULL}}
@@ -1244,7 +1221,7 @@ extern "C" {
 #define LIVEKIT_PB_DATA_STREAM_INIT_ZERO         {0}
 #define LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_INIT_ZERO {0}
 #define LIVEKIT_PB_DATA_STREAM_BYTE_HEADER_INIT_ZERO {0}
-#define LIVEKIT_PB_DATA_STREAM_HEADER_INIT_ZERO  {"", 0, NULL, false, 0, 0, {LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_INIT_ZERO}, {{NULL}, NULL}, _LIVEKIT_PB_DATA_STREAM_COMPRESSION_TYPE_MIN}
+#define LIVEKIT_PB_DATA_STREAM_HEADER_INIT_ZERO  {"", 0, NULL, false, 0, 0, {LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_INIT_ZERO}}
 #define LIVEKIT_PB_DATA_STREAM_CHUNK_INIT_ZERO   {"", 0, NULL, 0}
 #define LIVEKIT_PB_DATA_STREAM_TRAILER_INIT_ZERO {"", ""}
 #define LIVEKIT_PB_FILTER_PARAMS_INIT_ZERO       {{{NULL}, NULL}, {{NULL}, NULL}}
@@ -1324,9 +1301,6 @@ extern "C" {
 #define LIVEKIT_PB_VIDEO_LAYER_WIDTH_TAG         2
 #define LIVEKIT_PB_VIDEO_LAYER_HEIGHT_TAG        3
 #define LIVEKIT_PB_VIDEO_LAYER_SSRC_TAG          5
-#define LIVEKIT_PB_VIDEO_LAYER_REPAIR_SSRC_TAG   8
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_KEY_TAG 1
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_VALUE_TAG 2
 #define LIVEKIT_PB_ENCRYPTED_PACKET_ENCRYPTION_TYPE_TAG 1
 #define LIVEKIT_PB_ENCRYPTED_PACKET_IV_TAG       2
 #define LIVEKIT_PB_ENCRYPTED_PACKET_KEY_INDEX_TAG 3
@@ -1358,14 +1332,12 @@ extern "C" {
 #define LIVEKIT_PB_RPC_REQUEST_PAYLOAD_TAG       3
 #define LIVEKIT_PB_RPC_REQUEST_RESPONSE_TIMEOUT_MS_TAG 4
 #define LIVEKIT_PB_RPC_REQUEST_VERSION_TAG       5
-#define LIVEKIT_PB_RPC_REQUEST_COMPRESSED_PAYLOAD_TAG 6
 #define LIVEKIT_PB_RPC_ACK_REQUEST_ID_TAG        1
 #define LIVEKIT_PB_RPC_ERROR_CODE_TAG            1
 #define LIVEKIT_PB_RPC_ERROR_DATA_TAG            3
 #define LIVEKIT_PB_RPC_RESPONSE_REQUEST_ID_TAG   1
 #define LIVEKIT_PB_RPC_RESPONSE_PAYLOAD_TAG      2
 #define LIVEKIT_PB_RPC_RESPONSE_ERROR_TAG        3
-#define LIVEKIT_PB_RPC_RESPONSE_COMPRESSED_PAYLOAD_TAG 4
 #define LIVEKIT_PB_DATA_PACKET_USER_TAG          2
 #define LIVEKIT_PB_DATA_PACKET_RPC_REQUEST_TAG   10
 #define LIVEKIT_PB_DATA_PACKET_RPC_ACK_TAG       11
@@ -1377,7 +1349,6 @@ extern "C" {
 #define LIVEKIT_PB_DATA_PACKET_DESTINATION_IDENTITIES_TAG 5
 #define LIVEKIT_PB_DATA_PACKET_SEQUENCE_TAG      16
 #define LIVEKIT_PB_DATA_PACKET_PARTICIPANT_SID_TAG 17
-#define LIVEKIT_PB_DATA_PACKET_METADATA_TAG      19
 #define LIVEKIT_PB_PARTICIPANT_TRACKS_PARTICIPANT_SID_TAG 1
 #define LIVEKIT_PB_PARTICIPANT_TRACKS_TRACK_SIDS_TAG 2
 #define LIVEKIT_PB_SERVER_INFO_EDITION_TAG       1
@@ -1394,7 +1365,6 @@ extern "C" {
 #define LIVEKIT_PB_CLIENT_INFO_OS_VERSION_TAG    5
 #define LIVEKIT_PB_CLIENT_INFO_DEVICE_MODEL_TAG  6
 #define LIVEKIT_PB_CLIENT_INFO_CLIENT_PROTOCOL_TAG 12
-#define LIVEKIT_PB_CLIENT_INFO_CAPABILITIES_TAG  13
 #define LIVEKIT_PB_CLIENT_CONFIGURATION_RESUME_CONNECTION_TAG 3
 #define LIVEKIT_PB_CLIENT_CONFIGURATION_FORCE_RELAY_TAG 5
 #define LIVEKIT_PB_VIDEO_CONFIGURATION_HARDWARE_ENCODER_TAG 1
@@ -1498,8 +1468,6 @@ extern "C" {
 #define LIVEKIT_PB_DATA_STREAM_HEADER_TOTAL_LENGTH_TAG 5
 #define LIVEKIT_PB_DATA_STREAM_HEADER_TEXT_HEADER_TAG 9
 #define LIVEKIT_PB_DATA_STREAM_HEADER_BYTE_HEADER_TAG 10
-#define LIVEKIT_PB_DATA_STREAM_HEADER_INLINE_CONTENT_TAG 11
-#define LIVEKIT_PB_DATA_STREAM_HEADER_COMPRESSION_TAG 12
 #define LIVEKIT_PB_DATA_STREAM_CHUNK_STREAM_ID_TAG 1
 #define LIVEKIT_PB_DATA_STREAM_CHUNK_CHUNK_INDEX_TAG 2
 #define LIVEKIT_PB_DATA_STREAM_CHUNK_CONTENT_TAG 3
@@ -1680,8 +1648,7 @@ X(a, CALLBACK, SINGULAR, BYTES,    contents,          2)
 X(a, STATIC,   SINGULAR, UENUM,    quality,           1) \
 X(a, STATIC,   SINGULAR, UINT32,   width,             2) \
 X(a, STATIC,   SINGULAR, UINT32,   height,            3) \
-X(a, STATIC,   SINGULAR, UINT32,   ssrc,              5) \
-X(a, STATIC,   SINGULAR, UINT32,   repair_ssrc,       8)
+X(a, STATIC,   SINGULAR, UINT32,   ssrc,              5)
 #define LIVEKIT_PB_VIDEO_LAYER_CALLBACK NULL
 #define LIVEKIT_PB_VIDEO_LAYER_DEFAULT NULL
 
@@ -1696,9 +1663,8 @@ X(a, POINTER,  ONEOF,    MESSAGE,  (value,stream_header,value.stream_header),  1
 X(a, POINTER,  ONEOF,    MESSAGE,  (value,stream_chunk,value.stream_chunk),  14) \
 X(a, POINTER,  ONEOF,    MESSAGE,  (value,stream_trailer,value.stream_trailer),  15) \
 X(a, STATIC,   SINGULAR, UINT32,   sequence,         16) \
-X(a, STATIC,   SINGULAR, STRING,   participant_sid,  17) \
-X(a, CALLBACK, REPEATED, MESSAGE,  metadata,         19)
-#define LIVEKIT_PB_DATA_PACKET_CALLBACK pb_default_field_callback
+X(a, STATIC,   SINGULAR, STRING,   participant_sid,  17)
+#define LIVEKIT_PB_DATA_PACKET_CALLBACK NULL
 #define LIVEKIT_PB_DATA_PACKET_DEFAULT NULL
 #define livekit_pb_data_packet_t_value_user_MSGTYPE livekit_pb_user_packet_t
 #define livekit_pb_data_packet_t_value_rpc_request_MSGTYPE livekit_pb_rpc_request_t
@@ -1707,13 +1673,6 @@ X(a, CALLBACK, REPEATED, MESSAGE,  metadata,         19)
 #define livekit_pb_data_packet_t_value_stream_header_MSGTYPE livekit_pb_data_stream_header_t
 #define livekit_pb_data_packet_t_value_stream_chunk_MSGTYPE livekit_pb_data_stream_chunk_t
 #define livekit_pb_data_packet_t_value_stream_trailer_MSGTYPE livekit_pb_data_stream_trailer_t
-#define livekit_pb_data_packet_t_metadata_MSGTYPE livekit_pb_data_packet_metadata_entry_t
-
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_FIELDLIST(X, a) \
-X(a, CALLBACK, SINGULAR, STRING,   key,               1) \
-X(a, CALLBACK, SINGULAR, BYTES,    value,             2)
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_CALLBACK pb_default_field_callback
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_DEFAULT NULL
 
 #define LIVEKIT_PB_ENCRYPTED_PACKET_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    encryption_type,   1) \
@@ -1795,9 +1754,8 @@ X(a, STATIC,   SINGULAR, STRING,   id,                1) \
 X(a, POINTER,  SINGULAR, STRING,   method,            2) \
 X(a, POINTER,  SINGULAR, STRING,   payload,           3) \
 X(a, STATIC,   SINGULAR, UINT32,   response_timeout_ms,   4) \
-X(a, STATIC,   SINGULAR, UINT32,   version,           5) \
-X(a, CALLBACK, SINGULAR, BYTES,    compressed_payload,   6)
-#define LIVEKIT_PB_RPC_REQUEST_CALLBACK pb_default_field_callback
+X(a, STATIC,   SINGULAR, UINT32,   version,           5)
+#define LIVEKIT_PB_RPC_REQUEST_CALLBACK NULL
 #define LIVEKIT_PB_RPC_REQUEST_DEFAULT NULL
 
 #define LIVEKIT_PB_RPC_ACK_FIELDLIST(X, a) \
@@ -1808,9 +1766,8 @@ X(a, STATIC,   SINGULAR, STRING,   request_id,        1)
 #define LIVEKIT_PB_RPC_RESPONSE_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, STRING,   request_id,        1) \
 X(a, POINTER,  ONEOF,    STRING,   (value,payload,value.payload),   2) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (value,error,value.error),   3) \
-X(a, CALLBACK, ONEOF,    BYTES,    (value,compressed_payload,value.compressed_payload),   4)
-#define LIVEKIT_PB_RPC_RESPONSE_CALLBACK pb_default_field_callback
+X(a, STATIC,   ONEOF,    MESSAGE,  (value,error,value.error),   3)
+#define LIVEKIT_PB_RPC_RESPONSE_CALLBACK NULL
 #define LIVEKIT_PB_RPC_RESPONSE_DEFAULT NULL
 #define livekit_pb_rpc_response_t_value_error_MSGTYPE livekit_pb_rpc_error_t
 
@@ -1844,9 +1801,8 @@ X(a, STATIC,   SINGULAR, INT32,    protocol,          3) \
 X(a, STATIC,   SINGULAR, STRING,   os,                4) \
 X(a, STATIC,   SINGULAR, STRING,   os_version,        5) \
 X(a, STATIC,   SINGULAR, STRING,   device_model,      6) \
-X(a, STATIC,   SINGULAR, INT32,    client_protocol,  12) \
-X(a, CALLBACK, REPEATED, UENUM,    capabilities,     13)
-#define LIVEKIT_PB_CLIENT_INFO_CALLBACK pb_default_field_callback
+X(a, STATIC,   SINGULAR, INT32,    client_protocol,  12)
+#define LIVEKIT_PB_CLIENT_INFO_CALLBACK NULL
 #define LIVEKIT_PB_CLIENT_INFO_DEFAULT NULL
 
 #define LIVEKIT_PB_CLIENT_CONFIGURATION_FIELDLIST(X, a) \
@@ -2034,10 +1990,8 @@ X(a, STATIC,   SINGULAR, INT64,    timestamp,         2) \
 X(a, POINTER,  SINGULAR, STRING,   topic,             3) \
 X(a, STATIC,   OPTIONAL, UINT64,   total_length,      5) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (content_header,text_header,content_header.text_header),   9) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (content_header,byte_header,content_header.byte_header),  10) \
-X(a, CALLBACK, OPTIONAL, BYTES,    inline_content,   11) \
-X(a, STATIC,   SINGULAR, UENUM,    compression,      12)
-#define LIVEKIT_PB_DATA_STREAM_HEADER_CALLBACK pb_default_field_callback
+X(a, STATIC,   ONEOF,    MESSAGE,  (content_header,byte_header,content_header.byte_header),  10)
+#define LIVEKIT_PB_DATA_STREAM_HEADER_CALLBACK NULL
 #define LIVEKIT_PB_DATA_STREAM_HEADER_DEFAULT NULL
 #define livekit_pb_data_stream_header_t_content_header_text_header_MSGTYPE livekit_pb_data_stream_text_header_t
 #define livekit_pb_data_stream_header_t_content_header_byte_header_MSGTYPE livekit_pb_data_stream_byte_header_t
@@ -2118,7 +2072,6 @@ extern const pb_msgdesc_t livekit_pb_data_blob_key_t_msg;
 extern const pb_msgdesc_t livekit_pb_data_blob_t_msg;
 extern const pb_msgdesc_t livekit_pb_video_layer_t_msg;
 extern const pb_msgdesc_t livekit_pb_data_packet_t_msg;
-extern const pb_msgdesc_t livekit_pb_data_packet_metadata_entry_t_msg;
 extern const pb_msgdesc_t livekit_pb_encrypted_packet_t_msg;
 extern const pb_msgdesc_t livekit_pb_encrypted_packet_payload_t_msg;
 extern const pb_msgdesc_t livekit_pb_speaker_info_t_msg;
@@ -2182,7 +2135,6 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 #define LIVEKIT_PB_DATA_BLOB_FIELDS &livekit_pb_data_blob_t_msg
 #define LIVEKIT_PB_VIDEO_LAYER_FIELDS &livekit_pb_video_layer_t_msg
 #define LIVEKIT_PB_DATA_PACKET_FIELDS &livekit_pb_data_packet_t_msg
-#define LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_FIELDS &livekit_pb_data_packet_metadata_entry_t_msg
 #define LIVEKIT_PB_ENCRYPTED_PACKET_FIELDS &livekit_pb_encrypted_packet_t_msg
 #define LIVEKIT_PB_ENCRYPTED_PACKET_PAYLOAD_FIELDS &livekit_pb_encrypted_packet_payload_t_msg
 #define LIVEKIT_PB_SPEAKER_INFO_FIELDS &livekit_pb_speaker_info_t_msg
@@ -2242,7 +2194,6 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 /* livekit_pb_DataBlobKey_size depends on runtime parameters */
 /* livekit_pb_DataBlob_size depends on runtime parameters */
 /* livekit_pb_DataPacket_size depends on runtime parameters */
-/* livekit_pb_DataPacket_MetadataEntry_size depends on runtime parameters */
 /* livekit_pb_EncryptedPacket_size depends on runtime parameters */
 /* livekit_pb_EncryptedPacketPayload_size depends on runtime parameters */
 /* livekit_pb_SpeakerInfo_size depends on runtime parameters */
@@ -2255,7 +2206,6 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 /* livekit_pb_RpcError_size depends on runtime parameters */
 /* livekit_pb_ParticipantTracks_size depends on runtime parameters */
 /* livekit_pb_ServerInfo_size depends on runtime parameters */
-/* livekit_pb_ClientInfo_size depends on runtime parameters */
 /* livekit_pb_DisabledCodecs_size depends on runtime parameters */
 /* livekit_pb_RTPStats_size depends on runtime parameters */
 /* livekit_pb_RTPForwarderState_size depends on runtime parameters */
@@ -2268,6 +2218,7 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 /* livekit_pb_ListSensitiveInputsResponse_size depends on runtime parameters */
 #define LIVEKIT_LIVEKIT_MODELS_PB_H_MAX_SIZE     LIVEKIT_PB_RTP_DRIFT_SIZE
 #define LIVEKIT_PB_CLIENT_CONFIGURATION_SIZE     4
+#define LIVEKIT_PB_CLIENT_INFO_SIZE              68
 #define LIVEKIT_PB_DATA_STREAM_BYTE_HEADER_SIZE  0
 #define LIVEKIT_PB_DATA_STREAM_SIZE              0
 #define LIVEKIT_PB_DATA_STREAM_TEXT_HEADER_SIZE  0
@@ -2286,7 +2237,7 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 #define LIVEKIT_PB_STOP_SENSITIVE_INPUT_RESPONSE_SIZE 0
 #define LIVEKIT_PB_TIMED_VERSION_SIZE            22
 #define LIVEKIT_PB_VIDEO_CONFIGURATION_SIZE      2
-#define LIVEKIT_PB_VIDEO_LAYER_SIZE              26
+#define LIVEKIT_PB_VIDEO_LAYER_SIZE              20
 #define LIVEKIT_PB_VP8_MUNGER_STATE_SIZE         31
 
 /* Mapping from canonical names (mangle_names or overridden package name) */
@@ -2501,7 +2452,6 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 #define LIVEKIT_DATA_BLOB_INIT_DEFAULT LIVEKIT_PB_DATA_BLOB_INIT_DEFAULT
 #define LIVEKIT_VIDEO_LAYER_INIT_DEFAULT LIVEKIT_PB_VIDEO_LAYER_INIT_DEFAULT
 #define LIVEKIT_DATA_PACKET_INIT_DEFAULT LIVEKIT_PB_DATA_PACKET_INIT_DEFAULT
-#define LIVEKIT_DATA_PACKET_METADATA_ENTRY_INIT_DEFAULT LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_INIT_DEFAULT
 #define LIVEKIT_ENCRYPTED_PACKET_INIT_DEFAULT LIVEKIT_PB_ENCRYPTED_PACKET_INIT_DEFAULT
 #define LIVEKIT_ENCRYPTED_PACKET_PAYLOAD_INIT_DEFAULT LIVEKIT_PB_ENCRYPTED_PACKET_PAYLOAD_INIT_DEFAULT
 #define LIVEKIT_SPEAKER_INFO_INIT_DEFAULT LIVEKIT_PB_SPEAKER_INFO_INIT_DEFAULT
@@ -2563,7 +2513,6 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 #define LIVEKIT_DATA_BLOB_INIT_ZERO LIVEKIT_PB_DATA_BLOB_INIT_ZERO
 #define LIVEKIT_VIDEO_LAYER_INIT_ZERO LIVEKIT_PB_VIDEO_LAYER_INIT_ZERO
 #define LIVEKIT_DATA_PACKET_INIT_ZERO LIVEKIT_PB_DATA_PACKET_INIT_ZERO
-#define LIVEKIT_DATA_PACKET_METADATA_ENTRY_INIT_ZERO LIVEKIT_PB_DATA_PACKET_METADATA_ENTRY_INIT_ZERO
 #define LIVEKIT_ENCRYPTED_PACKET_INIT_ZERO LIVEKIT_PB_ENCRYPTED_PACKET_INIT_ZERO
 #define LIVEKIT_ENCRYPTED_PACKET_PAYLOAD_INIT_ZERO LIVEKIT_PB_ENCRYPTED_PACKET_PAYLOAD_INIT_ZERO
 #define LIVEKIT_SPEAKER_INFO_INIT_ZERO LIVEKIT_PB_SPEAKER_INFO_INIT_ZERO
