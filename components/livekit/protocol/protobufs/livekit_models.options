@@ -16,16 +16,22 @@ livekit_pb.ParticipantInfo.is_publisher type:FT_IGNORE
 livekit_pb.ParticipantInfo.attributes type:FT_IGNORE
 livekit_pb.ParticipantInfo.disconnect_reason type:FT_IGNORE
 livekit_pb.ParticipantInfo.kind_details type:FT_IGNORE
+livekit_pb.ParticipantInfo.data_tracks type:FT_IGNORE
+livekit_pb.ParticipantInfo.client_protocol type:FT_IGNORE
+livekit_pb.ParticipantInfo.capabilities type:FT_IGNORE
 
 livekit_pb.ParticipantPermission.hidden type:FT_IGNORE
 livekit_pb.ParticipantPermission.recorder type:FT_IGNORE
 livekit_pb.ParticipantPermission.can_publish_sources type:FT_IGNORE
 livekit_pb.ParticipantPermission.can_update_metadata type:FT_IGNORE
 livekit_pb.ParticipantPermission.can_subscribe_metrics type:FT_IGNORE
+livekit_pb.ParticipantPermission.can_manage_agent_session type:FT_IGNORE
+livekit_pb.ParticipantPermission.can_receive_sensitive_data type:FT_IGNORE
 
 livekit_pb.VideoLayer.bitrate type:FT_IGNORE
 livekit_pb.VideoLayer.spatial_layer type:FT_IGNORE
 livekit_pb.VideoLayer.rid type:FT_IGNORE
+livekit_pb.VideoLayer.repair_ssrc type:FT_IGNORE
 
 livekit_pb.DataPacket.metrics type:FT_IGNORE
 livekit_pb.DataPacket.transcription type:FT_IGNORE
@@ -38,6 +44,7 @@ livekit_pb.DataPacket.encrypted_packet type:FT_IGNORE
 livekit_pb.DataPacket.participant_identity type:FT_POINTER
 livekit_pb.DataPacket.destination_identities type:FT_POINTER
 livekit_pb.DataPacket.participant_sid max_length:31
+livekit_pb.DataPacket.metadata type:FT_IGNORE
 
 livekit_pb.UserPacket.payload type:FT_POINTER
 livekit_pb.UserPacket.topic type:FT_POINTER
@@ -49,11 +56,13 @@ livekit_pb.UserPacket.nonce type:FT_IGNORE
 livekit_pb.RpcRequest.id max_length:36
 livekit_pb.RpcRequest.method type:FT_POINTER
 livekit_pb.RpcRequest.payload type:FT_POINTER
+livekit_pb.RpcRequest.compressed_payload type:FT_IGNORE
 
 livekit_pb.RpcAck.request_id max_length:36
 
 livekit_pb.RpcResponse.request_id max_length:36
 livekit_pb.RpcResponse.payload type:FT_POINTER
+livekit_pb.RpcResponse.compressed_payload type:FT_IGNORE
 
 livekit_pb.RpcError.message type:FT_IGNORE
 livekit_pb.RpcError.data type:FT_POINTER
@@ -63,6 +72,8 @@ livekit_pb.DataStream.Header.topic type:FT_POINTER
 livekit_pb.DataStream.Header.mime_type type:FT_IGNORE
 livekit_pb.DataStream.Header.encryption_type type:FT_IGNORE
 livekit_pb.DataStream.Header.attributes type:FT_IGNORE
+livekit_pb.DataStream.Header.inline_content type:FT_IGNORE
+livekit_pb.DataStream.Header.compression type:FT_IGNORE
 
 livekit_pb.DataStream.TextHeader.operation_type type:FT_IGNORE
 livekit_pb.DataStream.TextHeader.version type:FT_IGNORE
@@ -99,6 +110,7 @@ livekit_pb.TrackInfo.stream type:FT_IGNORE
 livekit_pb.TrackInfo.version type:FT_IGNORE
 livekit_pb.TrackInfo.audio_features max_count:8
 livekit_pb.TrackInfo.backup_codec_policy type:FT_IGNORE
+livekit_pb.TrackInfo.packet_trailer_features type:FT_IGNORE
 
 livekit_pb.Room.sid type:FT_POINTER
 livekit_pb.Room.name type:FT_POINTER
@@ -122,3 +134,4 @@ livekit_pb.ClientInfo.browser_version type:FT_IGNORE
 livekit_pb.ClientInfo.address type:FT_IGNORE
 livekit_pb.ClientInfo.network type:FT_IGNORE
 livekit_pb.ClientInfo.other_sdks type:FT_IGNORE
+livekit_pb.ClientInfo.capabilities type:FT_IGNORE

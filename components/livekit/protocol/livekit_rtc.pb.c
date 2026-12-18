@@ -18,6 +18,30 @@ PB_BIND(LIVEKIT_PB_SIMULCAST_CODEC, livekit_pb_simulcast_codec_t, AUTO)
 PB_BIND(LIVEKIT_PB_ADD_TRACK_REQUEST, livekit_pb_add_track_request_t, AUTO)
 
 
+PB_BIND(LIVEKIT_PB_PUBLISH_DATA_TRACK_REQUEST, livekit_pb_publish_data_track_request_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_PUBLISH_DATA_TRACK_RESPONSE, livekit_pb_publish_data_track_response_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_UNPUBLISH_DATA_TRACK_REQUEST, livekit_pb_unpublish_data_track_request_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_UNPUBLISH_DATA_TRACK_RESPONSE, livekit_pb_unpublish_data_track_response_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_SUBSCRIBER_HANDLES, livekit_pb_data_track_subscriber_handles_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_SUBSCRIBER_HANDLES_PUBLISHED_DATA_TRACK, livekit_pb_data_track_subscriber_handles_published_data_track_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_SUBSCRIBER_HANDLES_SUB_HANDLES_ENTRY, livekit_pb_data_track_subscriber_handles_sub_handles_entry_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_DEMAND_UPDATE, livekit_pb_data_track_demand_update_t, AUTO)
+
+
 PB_BIND(LIVEKIT_PB_TRICKLE_REQUEST, livekit_pb_trickle_request_t, AUTO)
 
 
@@ -43,6 +67,27 @@ PB_BIND(LIVEKIT_PB_PARTICIPANT_UPDATE, livekit_pb_participant_update_t, AUTO)
 
 
 PB_BIND(LIVEKIT_PB_UPDATE_SUBSCRIPTION, livekit_pb_update_subscription_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_UPDATE_DATA_SUBSCRIPTION, livekit_pb_update_data_subscription_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_UPDATE_DATA_SUBSCRIPTION_UPDATE, livekit_pb_update_data_subscription_update_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_STORE_DATA_BLOB_REQUEST, livekit_pb_store_data_blob_request_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_STORE_DATA_BLOB_RESPONSE, livekit_pb_store_data_blob_response_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_GET_DATA_BLOB_REQUEST, livekit_pb_get_data_blob_request_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_GET_DATA_BLOB_RESPONSE, livekit_pb_get_data_blob_response_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_FEC_PROTECTION, livekit_pb_fec_protection_t, AUTO)
 
 
 PB_BIND(LIVEKIT_PB_UPDATE_TRACK_SETTINGS, livekit_pb_update_track_settings_t, AUTO)
@@ -144,13 +189,19 @@ PB_BIND(LIVEKIT_PB_TRACK_SUBSCRIBED, livekit_pb_track_subscribed_t, AUTO)
 PB_BIND(LIVEKIT_PB_CONNECTION_SETTINGS, livekit_pb_connection_settings_t, AUTO)
 
 
-PB_BIND(LIVEKIT_PB_JOIN_REQUEST, livekit_pb_join_request_t, AUTO)
+PB_BIND(LIVEKIT_PB_JOIN_REQUEST, livekit_pb_join_request_t, 2)
 
 
 PB_BIND(LIVEKIT_PB_WRAPPED_JOIN_REQUEST, livekit_pb_wrapped_join_request_t, AUTO)
 
 
 PB_BIND(LIVEKIT_PB_MEDIA_SECTIONS_REQUIREMENT, livekit_pb_media_sections_requirement_t, AUTO)
+
+
+
+
+
+
 
 
 

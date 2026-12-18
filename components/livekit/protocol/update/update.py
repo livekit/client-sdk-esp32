@@ -6,7 +6,9 @@ import shutil
 import subprocess
 import configparser
 
-required_files = ["livekit_rtc.proto", "livekit_models.proto", "livekit_metrics.proto"]
+required_files = ["livekit_rtc.proto", "livekit_models.proto"]
+# Imported by required_files but unused by the SDK; copied so protoc resolves them, no bindings generated
+import_only_files = ["livekit_metrics.proto", "logger/options.proto"]
 protobuf_location = "../protobufs"
 bindings_src_dest = "../"
 
@@ -38,7 +40,7 @@ def patch_proto_imports(repo_root):
         'import "google/protobuf/timestamp.proto";': 'import "timestamp.proto";'
         # Add more replacements here if needed
     }
-    for fname in required_files:
+    for fname in required_files + import_only_files:
         src = os.path.join(repo_root, "protobufs", fname)
         try:
             with open(src, "r") as f:
@@ -57,10 +59,12 @@ def patch_proto_imports(repo_root):
             print(f"Error processing {fname}: {e}")
 
 def copy_proto_definitions(repo_root, dest):
-    for fname in required_files:
+    for fname in required_files + import_only_files:
         print("Copying " + fname)
         src = os.path.join(repo_root, "protobufs", fname)
-        shutil.copy2(src, dest)
+        dst = os.path.join(dest, fname)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
 
 def unzip_file(srcfile, dest):
     with zipfile.ZipFile(srcfile, 'r') as zip_ref:
@@ -79,6 +83,7 @@ def generate_bindings(verbose = False):
         "--nanopb_opt=--error-on-unmatched",
         "--nanopb_opt=-s discard_deprecated:true",
         "--nanopb_opt=-s package:'livekit_pb'", # Prefixes generated types
+        *(f"--nanopb_opt=-x{f}" for f in import_only_files), # Omit from generated #includes
         f"--nanopb_out={os.path.abspath(bindings_src_dest)}",
     ] + input_files
 

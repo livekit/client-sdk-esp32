@@ -39,6 +39,30 @@ PB_BIND(LIVEKIT_PB_SIMULCAST_CODEC_INFO, livekit_pb_simulcast_codec_info_t, AUTO
 PB_BIND(LIVEKIT_PB_TRACK_INFO, livekit_pb_track_info_t, AUTO)
 
 
+PB_BIND(LIVEKIT_PB_DATA_TRACK_INFO, livekit_pb_data_track_info_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING, livekit_pb_data_track_frame_encoding_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_SCHEMA_ENCODING, livekit_pb_data_track_schema_encoding_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_SCHEMA_ID, livekit_pb_data_track_schema_id_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_EXTENSION_PARTICIPANT_SID, livekit_pb_data_track_extension_participant_sid_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_TRACK_SUBSCRIPTION_OPTIONS, livekit_pb_data_track_subscription_options_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_BLOB_KEY, livekit_pb_data_blob_key_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_DATA_BLOB, livekit_pb_data_blob_t, AUTO)
+
+
 PB_BIND(LIVEKIT_PB_VIDEO_LAYER, livekit_pb_video_layer_t, AUTO)
 
 
@@ -114,6 +138,9 @@ PB_BIND(LIVEKIT_PB_RTCP_SENDER_REPORT_STATE, livekit_pb_rtcp_sender_report_state
 PB_BIND(LIVEKIT_PB_RTP_FORWARDER_STATE, livekit_pb_rtp_forwarder_state_t, AUTO)
 
 
+PB_BIND(LIVEKIT_PB_DEPENDENCY_DESCRIPTOR_FORWARDER_STATE, livekit_pb_dependency_descriptor_forwarder_state_t, AUTO)
+
+
 PB_BIND(LIVEKIT_PB_RTP_MUNGER_STATE, livekit_pb_rtp_munger_state_t, AUTO)
 
 
@@ -148,6 +175,36 @@ PB_BIND(LIVEKIT_PB_WEBHOOK_CONFIG, livekit_pb_webhook_config_t, AUTO)
 
 
 PB_BIND(LIVEKIT_PB_SUBSCRIBED_AUDIO_CODEC, livekit_pb_subscribed_audio_codec_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_SENSITIVE_INPUT_INFO, livekit_pb_sensitive_input_info_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_STOP_SENSITIVE_INPUT_RESPONSE, livekit_pb_stop_sensitive_input_response_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_LIST_SENSITIVE_INPUTS_RESPONSE, livekit_pb_list_sensitive_inputs_response_t, AUTO)
+
+
+PB_BIND(LIVEKIT_PB_SENSITIVE_INPUT_ERROR, livekit_pb_sensitive_input_error_t, AUTO)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

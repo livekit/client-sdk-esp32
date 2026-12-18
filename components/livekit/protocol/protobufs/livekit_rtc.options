@@ -32,6 +32,7 @@ livekit_pb.AddTrackRequest.disable_red type:FT_IGNORE
 livekit_pb.AddTrackRequest.encryption type:FT_IGNORE
 livekit_pb.AddTrackRequest.stream type:FT_IGNORE
 livekit_pb.AddTrackRequest.audio_features max_count:1
+livekit_pb.AddTrackRequest.packet_trailer_features type:FT_IGNORE
 
 livekit_pb.TrackPublishedResponse.cid type:FT_IGNORE
 livekit_pb.TrackPublishedResponse.track type:FT_IGNORE
@@ -59,10 +60,28 @@ livekit_pb.SignalResponse.request_response type:FT_IGNORE
 livekit_pb.SignalResponse.room_moved type:FT_IGNORE
 livekit_pb.SignalResponse.media_sections_requirement type:FT_IGNORE
 livekit_pb.SignalResponse.subscribed_audio_codec_update type:FT_IGNORE
+livekit_pb.SignalResponse.publish_data_track_response type:FT_IGNORE
+livekit_pb.SignalResponse.unpublish_data_track_response type:FT_IGNORE
+livekit_pb.SignalResponse.data_track_subscriber_handles type:FT_IGNORE
+livekit_pb.SignalResponse.store_data_blob_response type:FT_IGNORE
+livekit_pb.SignalResponse.get_data_blob_response type:FT_IGNORE
+livekit_pb.SignalResponse.data_track_demand_update type:FT_IGNORE
+
+livekit_pb.SignalRequest.publish_data_track_request type:FT_IGNORE
+livekit_pb.SignalRequest.unpublish_data_track_request type:FT_IGNORE
+livekit_pb.SignalRequest.update_data_subscription type:FT_IGNORE
+livekit_pb.SignalRequest.store_data_blob_request type:FT_IGNORE
+livekit_pb.SignalRequest.get_data_blob_request type:FT_IGNORE
 
 livekit_pb.JoinRequest.metadata type:FT_IGNORE
 livekit_pb.JoinRequest.participant_attributes type:FT_IGNORE
+livekit_pb.JoinRequest.add_track_requests max_count:2
 livekit_pb.JoinRequest.reconnect type:FT_IGNORE
 livekit_pb.JoinRequest.reconnect_reason type:FT_IGNORE
 livekit_pb.JoinRequest.participant_sid type:FT_IGNORE
 livekit_pb.JoinRequest.sync_state type:FT_IGNORE
+livekit_pb.JoinRequest.last_pong_timestamp type:FT_IGNORE
+
+livekit_pb.ConnectionSettings.adaptive_stream type:FT_IGNORE
+livekit_pb.ConnectionSettings.subscriber_allow_pause type:FT_IGNORE
+livekit_pb.ConnectionSettings.auto_subscribe_data_track type:FT_IGNORE
