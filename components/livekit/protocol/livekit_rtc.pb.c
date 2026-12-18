@@ -189,7 +189,7 @@ PB_BIND(LIVEKIT_PB_TRACK_SUBSCRIBED, livekit_pb_track_subscribed_t, AUTO)
 PB_BIND(LIVEKIT_PB_CONNECTION_SETTINGS, livekit_pb_connection_settings_t, AUTO)
 
 
-PB_BIND(LIVEKIT_PB_JOIN_REQUEST, livekit_pb_join_request_t, AUTO)
+PB_BIND(LIVEKIT_PB_JOIN_REQUEST, livekit_pb_join_request_t, 2)
 
 
 PB_BIND(LIVEKIT_PB_WRAPPED_JOIN_REQUEST, livekit_pb_wrapped_join_request_t, AUTO)

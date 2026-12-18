@@ -591,12 +591,7 @@ typedef struct livekit_pb_track_subscribed {
 
 typedef struct livekit_pb_connection_settings {
     bool auto_subscribe;
-    bool adaptive_stream;
-    bool has_subscriber_allow_pause;
-    bool subscriber_allow_pause;
     bool disable_ice_lite;
-    bool has_auto_subscribe_data_track;
-    bool auto_subscribe_data_track;
     /* preferred ICE candidate protocol, UDP means no preference */
     livekit_pb_candidate_protocol_t candidate_protocol;
 } livekit_pb_connection_settings_t;
@@ -606,11 +601,10 @@ typedef struct livekit_pb_join_request {
     livekit_pb_client_info_t client_info;
     bool has_connection_settings;
     livekit_pb_connection_settings_t connection_settings;
-    pb_callback_t add_track_requests;
+    pb_size_t add_track_requests_count;
+    livekit_pb_add_track_request_t add_track_requests[2];
     bool has_publisher_offer;
     livekit_pb_session_description_t publisher_offer;
-    /* `timestamp` of the last Pong the client processed before a resume, 0 if not known */
-    int64_t last_pong_timestamp;
 } livekit_pb_join_request_t;
 
 typedef struct livekit_pb_wrapped_join_request {
@@ -813,8 +807,8 @@ extern "C" {
 #define LIVEKIT_PB_SUBSCRIPTION_RESPONSE_INIT_DEFAULT {{{NULL}, NULL}, _LIVEKIT_PB_SUBSCRIPTION_ERROR_MIN}
 #define LIVEKIT_PB_REQUEST_RESPONSE_INIT_DEFAULT {0, _LIVEKIT_PB_REQUEST_RESPONSE_REASON_MIN, {{NULL}, NULL}, 0, {LIVEKIT_PB_TRICKLE_REQUEST_INIT_DEFAULT}}
 #define LIVEKIT_PB_TRACK_SUBSCRIBED_INIT_DEFAULT {0}
-#define LIVEKIT_PB_CONNECTION_SETTINGS_INIT_DEFAULT {0, 0, false, 0, 0, false, 0, _LIVEKIT_PB_CANDIDATE_PROTOCOL_MIN}
-#define LIVEKIT_PB_JOIN_REQUEST_INIT_DEFAULT     {false, LIVEKIT_PB_CLIENT_INFO_INIT_DEFAULT, false, LIVEKIT_PB_CONNECTION_SETTINGS_INIT_DEFAULT, {{NULL}, NULL}, false, LIVEKIT_PB_SESSION_DESCRIPTION_INIT_DEFAULT, 0}
+#define LIVEKIT_PB_CONNECTION_SETTINGS_INIT_DEFAULT {0, 0, _LIVEKIT_PB_CANDIDATE_PROTOCOL_MIN}
+#define LIVEKIT_PB_JOIN_REQUEST_INIT_DEFAULT     {false, LIVEKIT_PB_CLIENT_INFO_INIT_DEFAULT, false, LIVEKIT_PB_CONNECTION_SETTINGS_INIT_DEFAULT, 0, {LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_DEFAULT, LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_DEFAULT}, false, LIVEKIT_PB_SESSION_DESCRIPTION_INIT_DEFAULT}
 #define LIVEKIT_PB_WRAPPED_JOIN_REQUEST_INIT_DEFAULT {_LIVEKIT_PB_WRAPPED_JOIN_REQUEST_COMPRESSION_MIN, {{NULL}, NULL}}
 #define LIVEKIT_PB_MEDIA_SECTIONS_REQUIREMENT_INIT_DEFAULT {0, 0}
 #define LIVEKIT_PB_SIGNAL_REQUEST_INIT_ZERO      {0, {LIVEKIT_PB_SESSION_DESCRIPTION_INIT_ZERO}}
@@ -877,8 +871,8 @@ extern "C" {
 #define LIVEKIT_PB_SUBSCRIPTION_RESPONSE_INIT_ZERO {{{NULL}, NULL}, _LIVEKIT_PB_SUBSCRIPTION_ERROR_MIN}
 #define LIVEKIT_PB_REQUEST_RESPONSE_INIT_ZERO    {0, _LIVEKIT_PB_REQUEST_RESPONSE_REASON_MIN, {{NULL}, NULL}, 0, {LIVEKIT_PB_TRICKLE_REQUEST_INIT_ZERO}}
 #define LIVEKIT_PB_TRACK_SUBSCRIBED_INIT_ZERO    {0}
-#define LIVEKIT_PB_CONNECTION_SETTINGS_INIT_ZERO {0, 0, false, 0, 0, false, 0, _LIVEKIT_PB_CANDIDATE_PROTOCOL_MIN}
-#define LIVEKIT_PB_JOIN_REQUEST_INIT_ZERO        {false, LIVEKIT_PB_CLIENT_INFO_INIT_ZERO, false, LIVEKIT_PB_CONNECTION_SETTINGS_INIT_ZERO, {{NULL}, NULL}, false, LIVEKIT_PB_SESSION_DESCRIPTION_INIT_ZERO, 0}
+#define LIVEKIT_PB_CONNECTION_SETTINGS_INIT_ZERO {0, 0, _LIVEKIT_PB_CANDIDATE_PROTOCOL_MIN}
+#define LIVEKIT_PB_JOIN_REQUEST_INIT_ZERO        {false, LIVEKIT_PB_CLIENT_INFO_INIT_ZERO, false, LIVEKIT_PB_CONNECTION_SETTINGS_INIT_ZERO, 0, {LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_ZERO, LIVEKIT_PB_ADD_TRACK_REQUEST_INIT_ZERO}, false, LIVEKIT_PB_SESSION_DESCRIPTION_INIT_ZERO}
 #define LIVEKIT_PB_WRAPPED_JOIN_REQUEST_INIT_ZERO {_LIVEKIT_PB_WRAPPED_JOIN_REQUEST_COMPRESSION_MIN, {{NULL}, NULL}}
 #define LIVEKIT_PB_MEDIA_SECTIONS_REQUIREMENT_INIT_ZERO {0, 0}
 
@@ -1077,16 +1071,12 @@ extern "C" {
 #define LIVEKIT_PB_REQUEST_RESPONSE_PUBLISH_DATA_TRACK_TAG 10
 #define LIVEKIT_PB_REQUEST_RESPONSE_UNPUBLISH_DATA_TRACK_TAG 11
 #define LIVEKIT_PB_CONNECTION_SETTINGS_AUTO_SUBSCRIBE_TAG 1
-#define LIVEKIT_PB_CONNECTION_SETTINGS_ADAPTIVE_STREAM_TAG 2
-#define LIVEKIT_PB_CONNECTION_SETTINGS_SUBSCRIBER_ALLOW_PAUSE_TAG 3
 #define LIVEKIT_PB_CONNECTION_SETTINGS_DISABLE_ICE_LITE_TAG 4
-#define LIVEKIT_PB_CONNECTION_SETTINGS_AUTO_SUBSCRIBE_DATA_TRACK_TAG 5
 #define LIVEKIT_PB_CONNECTION_SETTINGS_CANDIDATE_PROTOCOL_TAG 6
 #define LIVEKIT_PB_JOIN_REQUEST_CLIENT_INFO_TAG  1
 #define LIVEKIT_PB_JOIN_REQUEST_CONNECTION_SETTINGS_TAG 2
 #define LIVEKIT_PB_JOIN_REQUEST_ADD_TRACK_REQUESTS_TAG 5
 #define LIVEKIT_PB_JOIN_REQUEST_PUBLISHER_OFFER_TAG 6
-#define LIVEKIT_PB_JOIN_REQUEST_LAST_PONG_TIMESTAMP_TAG 11
 #define LIVEKIT_PB_WRAPPED_JOIN_REQUEST_COMPRESSION_TAG 1
 #define LIVEKIT_PB_WRAPPED_JOIN_REQUEST_JOIN_REQUEST_TAG 2
 #define LIVEKIT_PB_MEDIA_SECTIONS_REQUIREMENT_NUM_AUDIOS_TAG 1
@@ -1606,10 +1596,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (request,unpublish_data_track,request.unpubli
 
 #define LIVEKIT_PB_CONNECTION_SETTINGS_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, BOOL,     auto_subscribe,    1) \
-X(a, STATIC,   SINGULAR, BOOL,     adaptive_stream,   2) \
-X(a, STATIC,   OPTIONAL, BOOL,     subscriber_allow_pause,   3) \
 X(a, STATIC,   SINGULAR, BOOL,     disable_ice_lite,   4) \
-X(a, STATIC,   OPTIONAL, BOOL,     auto_subscribe_data_track,   5) \
 X(a, STATIC,   SINGULAR, UENUM,    candidate_protocol,   6)
 #define LIVEKIT_PB_CONNECTION_SETTINGS_CALLBACK NULL
 #define LIVEKIT_PB_CONNECTION_SETTINGS_DEFAULT NULL
@@ -1617,10 +1604,9 @@ X(a, STATIC,   SINGULAR, UENUM,    candidate_protocol,   6)
 #define LIVEKIT_PB_JOIN_REQUEST_FIELDLIST(X, a) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  client_info,       1) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  connection_settings,   2) \
-X(a, CALLBACK, REPEATED, MESSAGE,  add_track_requests,   5) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  publisher_offer,   6) \
-X(a, STATIC,   SINGULAR, INT64,    last_pong_timestamp,  11)
-#define LIVEKIT_PB_JOIN_REQUEST_CALLBACK pb_default_field_callback
+X(a, STATIC,   REPEATED, MESSAGE,  add_track_requests,   5) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  publisher_offer,   6)
+#define LIVEKIT_PB_JOIN_REQUEST_CALLBACK NULL
 #define LIVEKIT_PB_JOIN_REQUEST_DEFAULT NULL
 #define livekit_pb_join_request_t_client_info_MSGTYPE livekit_pb_client_info_t
 #define livekit_pb_join_request_t_connection_settings_MSGTYPE livekit_pb_connection_settings_t
@@ -1818,7 +1804,7 @@ extern const pb_msgdesc_t livekit_pb_media_sections_requirement_t_msg;
 /* livekit_pb_WrappedJoinRequest_size depends on runtime parameters */
 #define LIVEKIT_LIVEKIT_RTC_PB_H_MAX_SIZE        LIVEKIT_PB_ADD_TRACK_REQUEST_SIZE
 #define LIVEKIT_PB_ADD_TRACK_REQUEST_SIZE        69
-#define LIVEKIT_PB_CONNECTION_SETTINGS_SIZE      12
+#define LIVEKIT_PB_CONNECTION_SETTINGS_SIZE      6
 #define LIVEKIT_PB_DATA_TRACK_DEMAND_UPDATE_SIZE 8
 #define LIVEKIT_PB_FEC_PROTECTION_SIZE           4
 #define LIVEKIT_PB_LEAVE_REQUEST_SIZE            4
