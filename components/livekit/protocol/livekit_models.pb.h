@@ -379,9 +379,6 @@ typedef struct livekit_pb_participant_permission {
     bool can_publish;
     /* allow participant to publish data */
     bool can_publish_data;
-    /* if a participant can manage an agent session via RemoteSession (control and access state) */
-    bool can_manage_agent_session;
-    pb_callback_t can_receive_sensitive_data;
 } livekit_pb_participant_permission_t;
 
 typedef struct livekit_pb_participant_info {
@@ -394,12 +391,6 @@ typedef struct livekit_pb_participant_info {
     char *name;
     livekit_pb_participant_permission_t permission;
     livekit_pb_participant_info_kind_t kind;
-    pb_callback_t data_tracks;
-    /* protocol version used for client feature compatibility */
-    int32_t client_protocol;
-    /* capabilities the participant's client advertises, mirrored from ClientInfo.
- Lets other participants perform client-side feature detection. */
-    pb_callback_t capabilities;
 } livekit_pb_participant_info_t;
 
 typedef struct livekit_pb_encryption {
@@ -427,7 +418,6 @@ typedef struct livekit_pb_track_info {
     char *mime_type;
     pb_size_t audio_features_count;
     livekit_pb_audio_track_feature_t audio_features[8];
-    pb_callback_t packet_trailer_features;
 } livekit_pb_track_info_t;
 
 /* Encoding for frame payloads. */
@@ -1032,18 +1022,15 @@ extern "C" {
 
 
 
-#define livekit_pb_participant_permission_t_can_receive_sensitive_data_ENUMTYPE livekit_pb_sensitivity_class_t
 
 #define livekit_pb_participant_info_t_state_ENUMTYPE livekit_pb_participant_info_state_t
 #define livekit_pb_participant_info_t_kind_ENUMTYPE livekit_pb_participant_info_kind_t
-#define livekit_pb_participant_info_t_capabilities_ENUMTYPE livekit_pb_client_info_capability_t
 
 
 #define livekit_pb_simulcast_codec_info_t_video_layer_mode_ENUMTYPE livekit_pb_video_layer_mode_t
 
 #define livekit_pb_track_info_t_type_ENUMTYPE livekit_pb_track_type_t
 #define livekit_pb_track_info_t_audio_features_ENUMTYPE livekit_pb_audio_track_feature_t
-#define livekit_pb_track_info_t_packet_trailer_features_ENUMTYPE livekit_pb_packet_trailer_feature_t
 
 #define livekit_pb_data_track_info_t_encryption_ENUMTYPE livekit_pb_encryption_type_t
 
@@ -1115,11 +1102,11 @@ extern "C" {
 #define LIVEKIT_PB_ROOM_INIT_DEFAULT             {NULL, NULL, NULL, 0, 0}
 #define LIVEKIT_PB_CODEC_INIT_DEFAULT            {{{NULL}, NULL}, {{NULL}, NULL}}
 #define LIVEKIT_PB_PLAYOUT_DELAY_INIT_DEFAULT    {0, 0, 0}
-#define LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_DEFAULT {0, 0, 0, 0, {{NULL}, NULL}}
-#define LIVEKIT_PB_PARTICIPANT_INFO_INIT_DEFAULT {"", NULL, _LIVEKIT_PB_PARTICIPANT_INFO_STATE_MIN, 0, NULL, NULL, NULL, LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_DEFAULT, _LIVEKIT_PB_PARTICIPANT_INFO_KIND_MIN, {{NULL}, NULL}, 0, {{NULL}, NULL}}
+#define LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_DEFAULT {0, 0, 0}
+#define LIVEKIT_PB_PARTICIPANT_INFO_INIT_DEFAULT {"", NULL, _LIVEKIT_PB_PARTICIPANT_INFO_STATE_MIN, 0, NULL, NULL, NULL, LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_DEFAULT, _LIVEKIT_PB_PARTICIPANT_INFO_KIND_MIN}
 #define LIVEKIT_PB_ENCRYPTION_INIT_DEFAULT       {0}
 #define LIVEKIT_PB_SIMULCAST_CODEC_INFO_INIT_DEFAULT {{{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, _LIVEKIT_PB_VIDEO_LAYER_MODE_MIN, {{NULL}, NULL}}
-#define LIVEKIT_PB_TRACK_INFO_INIT_DEFAULT       {NULL, _LIVEKIT_PB_TRACK_TYPE_MIN, 0, NULL, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}, {{NULL}, NULL}}
+#define LIVEKIT_PB_TRACK_INFO_INIT_DEFAULT       {NULL, _LIVEKIT_PB_TRACK_TYPE_MIN, 0, NULL, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}}
 #define LIVEKIT_PB_DATA_TRACK_INFO_INIT_DEFAULT  {0, {{NULL}, NULL}, {{NULL}, NULL}, _LIVEKIT_PB_ENCRYPTION_TYPE_MIN, false, LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_INIT_DEFAULT, false, LIVEKIT_PB_DATA_TRACK_SCHEMA_ID_INIT_DEFAULT}
 #define LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_INIT_DEFAULT {0, {_LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_WELL_KNOWN_FRAME_ENCODING_MIN}}
 #define LIVEKIT_PB_DATA_TRACK_SCHEMA_ENCODING_INIT_DEFAULT {0, {_LIVEKIT_PB_DATA_TRACK_SCHEMA_ENCODING_WELL_KNOWN_SCHEMA_ENCODING_MIN}}
@@ -1176,11 +1163,11 @@ extern "C" {
 #define LIVEKIT_PB_ROOM_INIT_ZERO                {NULL, NULL, NULL, 0, 0}
 #define LIVEKIT_PB_CODEC_INIT_ZERO               {{{NULL}, NULL}, {{NULL}, NULL}}
 #define LIVEKIT_PB_PLAYOUT_DELAY_INIT_ZERO       {0, 0, 0}
-#define LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_ZERO {0, 0, 0, 0, {{NULL}, NULL}}
-#define LIVEKIT_PB_PARTICIPANT_INFO_INIT_ZERO    {"", NULL, _LIVEKIT_PB_PARTICIPANT_INFO_STATE_MIN, 0, NULL, NULL, NULL, LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_ZERO, _LIVEKIT_PB_PARTICIPANT_INFO_KIND_MIN, {{NULL}, NULL}, 0, {{NULL}, NULL}}
+#define LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_ZERO {0, 0, 0}
+#define LIVEKIT_PB_PARTICIPANT_INFO_INIT_ZERO    {"", NULL, _LIVEKIT_PB_PARTICIPANT_INFO_STATE_MIN, 0, NULL, NULL, NULL, LIVEKIT_PB_PARTICIPANT_PERMISSION_INIT_ZERO, _LIVEKIT_PB_PARTICIPANT_INFO_KIND_MIN}
 #define LIVEKIT_PB_ENCRYPTION_INIT_ZERO          {0}
 #define LIVEKIT_PB_SIMULCAST_CODEC_INFO_INIT_ZERO {{{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, {{NULL}, NULL}, _LIVEKIT_PB_VIDEO_LAYER_MODE_MIN, {{NULL}, NULL}}
-#define LIVEKIT_PB_TRACK_INFO_INIT_ZERO          {NULL, _LIVEKIT_PB_TRACK_TYPE_MIN, 0, NULL, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}, {{NULL}, NULL}}
+#define LIVEKIT_PB_TRACK_INFO_INIT_ZERO          {NULL, _LIVEKIT_PB_TRACK_TYPE_MIN, 0, NULL, 0, {_LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN, _LIVEKIT_PB_AUDIO_TRACK_FEATURE_MIN}}
 #define LIVEKIT_PB_DATA_TRACK_INFO_INIT_ZERO     {0, {{NULL}, NULL}, {{NULL}, NULL}, _LIVEKIT_PB_ENCRYPTION_TYPE_MIN, false, LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_INIT_ZERO, false, LIVEKIT_PB_DATA_TRACK_SCHEMA_ID_INIT_ZERO}
 #define LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_INIT_ZERO {0, {_LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_WELL_KNOWN_FRAME_ENCODING_MIN}}
 #define LIVEKIT_PB_DATA_TRACK_SCHEMA_ENCODING_INIT_ZERO {0, {_LIVEKIT_PB_DATA_TRACK_SCHEMA_ENCODING_WELL_KNOWN_SCHEMA_ENCODING_MIN}}
@@ -1253,8 +1240,6 @@ extern "C" {
 #define LIVEKIT_PB_PARTICIPANT_PERMISSION_CAN_SUBSCRIBE_TAG 1
 #define LIVEKIT_PB_PARTICIPANT_PERMISSION_CAN_PUBLISH_TAG 2
 #define LIVEKIT_PB_PARTICIPANT_PERMISSION_CAN_PUBLISH_DATA_TAG 3
-#define LIVEKIT_PB_PARTICIPANT_PERMISSION_CAN_MANAGE_AGENT_SESSION_TAG 13
-#define LIVEKIT_PB_PARTICIPANT_PERMISSION_CAN_RECEIVE_SENSITIVE_DATA_TAG 14
 #define LIVEKIT_PB_PARTICIPANT_INFO_SID_TAG      1
 #define LIVEKIT_PB_PARTICIPANT_INFO_IDENTITY_TAG 2
 #define LIVEKIT_PB_PARTICIPANT_INFO_STATE_TAG    3
@@ -1263,9 +1248,6 @@ extern "C" {
 #define LIVEKIT_PB_PARTICIPANT_INFO_NAME_TAG     9
 #define LIVEKIT_PB_PARTICIPANT_INFO_PERMISSION_TAG 11
 #define LIVEKIT_PB_PARTICIPANT_INFO_KIND_TAG     14
-#define LIVEKIT_PB_PARTICIPANT_INFO_DATA_TRACKS_TAG 19
-#define LIVEKIT_PB_PARTICIPANT_INFO_CLIENT_PROTOCOL_TAG 20
-#define LIVEKIT_PB_PARTICIPANT_INFO_CAPABILITIES_TAG 21
 #define LIVEKIT_PB_SIMULCAST_CODEC_INFO_MIME_TYPE_TAG 1
 #define LIVEKIT_PB_SIMULCAST_CODEC_INFO_MID_TAG  2
 #define LIVEKIT_PB_SIMULCAST_CODEC_INFO_CID_TAG  3
@@ -1277,7 +1259,6 @@ extern "C" {
 #define LIVEKIT_PB_TRACK_INFO_MUTED_TAG          4
 #define LIVEKIT_PB_TRACK_INFO_MIME_TYPE_TAG      11
 #define LIVEKIT_PB_TRACK_INFO_AUDIO_FEATURES_TAG 19
-#define LIVEKIT_PB_TRACK_INFO_PACKET_TRAILER_FEATURES_TAG 21
 #define LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_WELL_KNOWN_TAG 1
 #define LIVEKIT_PB_DATA_TRACK_FRAME_ENCODING_CUSTOM_TAG 2
 #define LIVEKIT_PB_DATA_TRACK_SCHEMA_ENCODING_WELL_KNOWN_TAG 1
@@ -1538,10 +1519,8 @@ X(a, STATIC,   SINGULAR, UINT32,   max,               3)
 #define LIVEKIT_PB_PARTICIPANT_PERMISSION_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, BOOL,     can_subscribe,     1) \
 X(a, STATIC,   SINGULAR, BOOL,     can_publish,       2) \
-X(a, STATIC,   SINGULAR, BOOL,     can_publish_data,   3) \
-X(a, STATIC,   SINGULAR, BOOL,     can_manage_agent_session,  13) \
-X(a, CALLBACK, REPEATED, UENUM,    can_receive_sensitive_data,  14)
-#define LIVEKIT_PB_PARTICIPANT_PERMISSION_CALLBACK pb_default_field_callback
+X(a, STATIC,   SINGULAR, BOOL,     can_publish_data,   3)
+#define LIVEKIT_PB_PARTICIPANT_PERMISSION_CALLBACK NULL
 #define LIVEKIT_PB_PARTICIPANT_PERMISSION_DEFAULT NULL
 
 #define LIVEKIT_PB_PARTICIPANT_INFO_FIELDLIST(X, a) \
@@ -1552,15 +1531,11 @@ X(a, POINTER,  REPEATED, MESSAGE,  tracks,            4) \
 X(a, POINTER,  SINGULAR, STRING,   metadata,          5) \
 X(a, POINTER,  SINGULAR, STRING,   name,              9) \
 X(a, STATIC,   REQUIRED, MESSAGE,  permission,       11) \
-X(a, STATIC,   SINGULAR, UENUM,    kind,             14) \
-X(a, CALLBACK, REPEATED, MESSAGE,  data_tracks,      19) \
-X(a, STATIC,   SINGULAR, INT32,    client_protocol,  20) \
-X(a, CALLBACK, REPEATED, UENUM,    capabilities,     21)
-#define LIVEKIT_PB_PARTICIPANT_INFO_CALLBACK pb_default_field_callback
+X(a, STATIC,   SINGULAR, UENUM,    kind,             14)
+#define LIVEKIT_PB_PARTICIPANT_INFO_CALLBACK NULL
 #define LIVEKIT_PB_PARTICIPANT_INFO_DEFAULT NULL
 #define livekit_pb_participant_info_t_tracks_MSGTYPE livekit_pb_track_info_t
 #define livekit_pb_participant_info_t_permission_MSGTYPE livekit_pb_participant_permission_t
-#define livekit_pb_participant_info_t_data_tracks_MSGTYPE livekit_pb_data_track_info_t
 
 #define LIVEKIT_PB_ENCRYPTION_FIELDLIST(X, a) \
 
@@ -1583,9 +1558,8 @@ X(a, POINTER,  SINGULAR, STRING,   sid,               1) \
 X(a, STATIC,   SINGULAR, UENUM,    type,              2) \
 X(a, STATIC,   SINGULAR, BOOL,     muted,             4) \
 X(a, POINTER,  SINGULAR, STRING,   mime_type,        11) \
-X(a, STATIC,   REPEATED, UENUM,    audio_features,   19) \
-X(a, CALLBACK, REPEATED, UENUM,    packet_trailer_features,  21)
-#define LIVEKIT_PB_TRACK_INFO_CALLBACK pb_default_field_callback
+X(a, STATIC,   REPEATED, UENUM,    audio_features,   19)
+#define LIVEKIT_PB_TRACK_INFO_CALLBACK NULL
 #define LIVEKIT_PB_TRACK_INFO_DEFAULT NULL
 
 #define LIVEKIT_PB_DATA_TRACK_INFO_FIELDLIST(X, a) \
@@ -2182,7 +2156,6 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 /* livekit_pb_ListUpdate_size depends on runtime parameters */
 /* livekit_pb_Room_size depends on runtime parameters */
 /* livekit_pb_Codec_size depends on runtime parameters */
-/* livekit_pb_ParticipantPermission_size depends on runtime parameters */
 /* livekit_pb_ParticipantInfo_size depends on runtime parameters */
 /* livekit_pb_SimulcastCodecInfo_size depends on runtime parameters */
 /* livekit_pb_TrackInfo_size depends on runtime parameters */
@@ -2226,6 +2199,7 @@ extern const pb_msgdesc_t livekit_pb_sensitive_input_error_t_msg;
 #define LIVEKIT_PB_DATA_TRACK_SUBSCRIPTION_OPTIONS_SIZE 6
 #define LIVEKIT_PB_DEPENDENCY_DESCRIPTOR_FORWARDER_STATE_SIZE 11
 #define LIVEKIT_PB_ENCRYPTION_SIZE               0
+#define LIVEKIT_PB_PARTICIPANT_PERMISSION_SIZE   6
 #define LIVEKIT_PB_PLAYOUT_DELAY_SIZE            14
 #define LIVEKIT_PB_RPC_ACK_SIZE                  38
 #define LIVEKIT_PB_RTCP_SENDER_REPORT_STATE_SIZE 67

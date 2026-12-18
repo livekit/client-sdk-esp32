@@ -150,7 +150,7 @@ PB_BIND(LIVEKIT_PB_SUBSCRIPTION_PERMISSION, livekit_pb_subscription_permission_t
 PB_BIND(LIVEKIT_PB_SUBSCRIPTION_PERMISSION_UPDATE, livekit_pb_subscription_permission_update_t, AUTO)
 
 
-PB_BIND(LIVEKIT_PB_ROOM_MOVED_RESPONSE, livekit_pb_room_moved_response_t, 2)
+PB_BIND(LIVEKIT_PB_ROOM_MOVED_RESPONSE, livekit_pb_room_moved_response_t, AUTO)
 
 
 PB_BIND(LIVEKIT_PB_SYNC_STATE, livekit_pb_sync_state_t, AUTO)
