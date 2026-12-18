@@ -75,7 +75,13 @@ livekit_pb.SignalRequest.get_data_blob_request type:FT_IGNORE
 
 livekit_pb.JoinRequest.metadata type:FT_IGNORE
 livekit_pb.JoinRequest.participant_attributes type:FT_IGNORE
+livekit_pb.JoinRequest.add_track_requests max_count:2
 livekit_pb.JoinRequest.reconnect type:FT_IGNORE
 livekit_pb.JoinRequest.reconnect_reason type:FT_IGNORE
 livekit_pb.JoinRequest.participant_sid type:FT_IGNORE
 livekit_pb.JoinRequest.sync_state type:FT_IGNORE
+livekit_pb.JoinRequest.last_pong_timestamp type:FT_IGNORE
+
+livekit_pb.ConnectionSettings.adaptive_stream type:FT_IGNORE
+livekit_pb.ConnectionSettings.subscriber_allow_pause type:FT_IGNORE
+livekit_pb.ConnectionSettings.auto_subscribe_data_track type:FT_IGNORE
