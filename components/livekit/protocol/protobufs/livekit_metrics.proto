@@ -6,6 +6,7 @@ option csharp_namespace = "LiveKit.Proto";
 option ruby_package = "LiveKit::Proto";
 
 import "timestamp.proto";
+import "logger/options.proto";
 
 
 /*
@@ -89,6 +90,18 @@ message EventMetric {
 }
 
 message MetricsRecordingHeader {
-  string room_id = 1;
-  optional bool enable_user_data_training = 2;
+  reserved 2; // was observability field, removed in #1294
+  string room_id = 1 [(logger.name) = "roomID"];
+  uint64 duration = 3; // milliseconds
+  google.protobuf.Timestamp start_time = 4;
+  map<string, string> room_tags = 5;
+  string room_name = 6;
+  google.protobuf.Timestamp room_start_time = 7;
+  string job_id = 8;
+  bool simulated = 9;  // session is a simulation; the collector skips PII redaction for it unless redaction_enabled is set
+  bool redaction_enabled = 10;  // force PII redaction on for this session (only ever enables, never disables)
+  // JSON object of session facts for agent evals, at most 16 KiB. Its schema is
+  // evalschema/session-summary.schema.json in livekit/cloud-protocol. The collector
+  // stores it without reading individual keys.
+  string session_summary = 11;
 }
