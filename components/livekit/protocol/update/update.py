@@ -6,9 +6,9 @@ import shutil
 import subprocess
 import configparser
 
-required_files = ["livekit_rtc.proto", "livekit_models.proto", "livekit_metrics.proto"]
-# Imported by required_files for field annotations only; copied so protoc resolves it, no bindings generated
-import_only_files = ["logger/options.proto"]
+required_files = ["livekit_rtc.proto", "livekit_models.proto"]
+# Imported by required_files but unused by the SDK; copied so protoc resolves them, no bindings generated
+import_only_files = ["livekit_metrics.proto", "logger/options.proto"]
 protobuf_location = "../protobufs"
 bindings_src_dest = "../"
 
@@ -40,7 +40,7 @@ def patch_proto_imports(repo_root):
         'import "google/protobuf/timestamp.proto";': 'import "timestamp.proto";'
         # Add more replacements here if needed
     }
-    for fname in required_files:
+    for fname in required_files + import_only_files:
         src = os.path.join(repo_root, "protobufs", fname)
         try:
             with open(src, "r") as f:
